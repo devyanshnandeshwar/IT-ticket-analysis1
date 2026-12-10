@@ -1,5 +1,7 @@
 # Setup and hosting
 
+For the deployed repository copy, provider settings, and environment-file locations, see [Relay hosting](RELAY_HOSTING.md).
+
 The selected deployment is Cloudflare Pages → Render FastAPI → Supabase PostgreSQL. No cloud resources or paid provider calls are created by these instructions automatically.
 
 ## Relay deployment
