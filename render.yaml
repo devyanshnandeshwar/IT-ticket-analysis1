@@ -1,7 +1,8 @@
 services:
   - type: web
-    name: relay-api
+    name: relay-api-vahs
     runtime: python
+    repo: https://github.com/devyanshnandeshwar/IT-ticket-analysis1
     plan: free
     region: singapore
     branch: main
@@ -17,7 +18,7 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGINS
-        value: https://relay.devyansh.tech,https://it-ticket-analysis.akhilneelamparambil.workers.dev
+        value: https://relay.devyansh.tech,https://relay-devyansh.pages.dev,https://it-ticket-analysis.akhilneelamparambil.workers.dev
       - key: OPENAI_API_KEY
         sync: false
       - key: OPENAI_MODEL
