@@ -1,5 +1,7 @@
 # Data and evaluation plan — four-hour prototype
 
+Historical proposal. For the implemented balanced v2 corpus and current measurements, see [dataset-v2-report.md](dataset-v2-report.md) and [evaluation-report.md](evaluation-report.md).
+
 **Status:** proposed method, not measured results. This is a small demonstration benchmark. It will not establish production accuracy, calibrated confidence or enterprise MTTR reduction. See the [architecture](superpowers/specs/2026-12-10-it-ticket-assistant-design.md).
 
 ## 1. Data we can actually prepare

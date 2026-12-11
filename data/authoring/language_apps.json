@@ -1,0 +1,232 @@
+{
+  "Audio": {
+    "Historical": [
+      {"title": "Colleagues cannot hear me on calls", "symptom": "I can hear everyone in the meeting, but nobody hears me speaking."},
+      {"title": "Voice is absent from the meeting", "symptom": "Video works during the call and my voice never reaches the other participants."},
+      {"title": "Outgoing speech missing in conference session", "symptom": "The remote participant reports silence whenever the presenter speaks."},
+      {"title": "Meeting microphone produces no audible speech", "symptom": "A test conversation has incoming sound but no speech in the outgoing audio."},
+      {"title": "Participants get silence when I talk", "symptom": "The call connects normally; people see me talking without hearing any words."}
+    ],
+    "Validation": [
+      {"title": "My side of the conversation is silent", "symptom": "Other attendees asked me to type because none of my spoken responses arrived."},
+      {"title": "No voice transmitted after joining", "symptom": "Joining a conference succeeds, but the far end receives no microphone audio."},
+      {"title": "Cannot make myself heard in the meeting", "symptom": "I hear the discussion clearly while my attempts to speak are inaudible to the group."}
+    ],
+    "Test": [
+      {"title": "Speaking on video does not send sound", "symptom": "My camera picture appears to the team, yet the sound from my speech does not."},
+      {"title": "Caller hears nothing from this laptop", "symptom": "A colleague stayed connected and heard silence from me for the entire call."},
+      {"title": "Conference has only incoming audio", "symptom": "Receive audio is intelligible; the remote listener cannot detect spoken audio from this endpoint."},
+      {"title": "Unable to answer aloud during presentation", "symptom": "When I answer a question, attendees say that no sound accompanies my reply."},
+      {"title": "Speech missing at the receiving end", "symptom": "The local user speaks throughout the session and the recipient reports no audible voice."}
+    ],
+    "unseen_cause": "Headset microphone capsule hardware failure",
+    "unseen_detail": "My voice is also absent from a short recording made outside the meeting."
+  },
+  "Device updates": {
+    "Historical": [
+      {"title": "Laptop update does not complete", "symptom": "The update page never reaches a completed result for the latest device update."},
+      {"title": "Monthly installation remains unfinished", "symptom": "I started the offered update and it still has not finished by the end of my shift."},
+      {"title": "Endpoint update stops progressing", "symptom": "Installation progress stops and the device continues to show the update as outstanding."},
+      {"title": "Update remains on the to-do list", "symptom": "The same device update is still listed after I follow the installation prompts."},
+      {"title": "Cannot finish installing the device update", "symptom": "The installation attempt ends without showing that the update was applied."}
+    ],
+    "Validation": [
+      {"title": "Workstation is still waiting on its update", "symptom": "The workstation has not reached the updated state after the installation attempt."},
+      {"title": "Installation does not reach the finish screen", "symptom": "I can start the update process but never get confirmation that it has completed."},
+      {"title": "Device update status stays incomplete", "symptom": "The endpoint continues to report an incomplete update following the scheduled installation window."}
+    ],
+    "Test": [
+      {"title": "Offered update will not finish on my computer", "symptom": "The computer keeps presenting the update without successfully getting through installation."},
+      {"title": "No successful result from workstation update", "symptom": "The deployment view contains no completed installation result for this workstation."},
+      {"title": "Update attempt leaves the laptop unchanged", "symptom": "I went through the update screens and the laptop still says the update is needed."},
+      {"title": "Installation progress never reaches completion", "symptom": "The device update progresses partway, then remains unfinished on the status page."},
+      {"title": "Unable to get the latest device update applied", "symptom": "Each attempt returns me to an outstanding update instead of a successful installation."}
+    ],
+    "unseen_cause": "Update payload checksum mismatch",
+    "unseen_detail": "The attempt ends at the same point each time, immediately after the download phase."
+  },
+  "Payroll": {
+    "Historical": [
+      {"title": "No payslip appears when I open pay details", "symptom": "The pay details page opens, but the area where my payslip should appear is blank."},
+      {"title": "Salary statement is missing from the page", "symptom": "I can reach my payroll account and cannot see a salary statement in the document area."},
+      {"title": "Payslip content not displayed", "symptom": "The statement view loads its surrounding controls without displaying any payslip content."},
+      {"title": "Pay statement panel contains nothing", "symptom": "Opening the statement panel produces an empty content area rather than my pay information."},
+      {"title": "Unable to view my earnings statement", "symptom": "I need my earnings statement, but no document is visible when I enter the pay section."}
+    ],
+    "Validation": [
+      {"title": "Blank document area under salary details", "symptom": "The salary details screen is available while the document section remains empty."},
+      {"title": "Pay document does not show up", "symptom": "I went to retrieve a pay document and there is nothing to read in the statement window."},
+      {"title": "Employee statement view has no content", "symptom": "The employee can open the statement screen but sees no earnings document within it."}
+    ],
+    "Test": [
+      {"title": "My wage slip window is empty", "symptom": "The window for my wage slip has a heading and no statement beneath it."},
+      {"title": "Pay page opens without a statement", "symptom": "Navigation to payroll succeeds, yet the requested statement is not presented on screen."},
+      {"title": "Nothing visible in the payslip viewer", "symptom": "I am trying to read my payslip and the viewing area contains no text or figures."},
+      {"title": "Cannot retrieve a visible salary slip", "symptom": "Selecting the salary slip view leaves me looking at an empty document panel."},
+      {"title": "Earnings document absent from account screen", "symptom": "The user reaches the earnings section, but the document that should be displayed is absent."}
+    ],
+    "unseen_cause": "Statement document storage read timeout",
+    "unseen_detail": "The blank area is followed by a request timeout after about a minute."
+  },
+  "ERP reporting": {
+    "Historical": [
+      {"title": "Business report has headings but no records", "symptom": "The report opens with its column headings and no transaction rows underneath."},
+      {"title": "No entries in the finance report", "symptom": "I ran the finance report and got an empty table where I expected entries."},
+      {"title": "Reporting output contains zero detail rows", "symptom": "The reporting screen completes the request and displays no detailed records."},
+      {"title": "Transaction report comes back empty", "symptom": "Opening the transaction report returns a page without any listed transactions."},
+      {"title": "Cannot see records in the operational report", "symptom": "The operational report is accessible, but its results section has no entries to review."}
+    ],
+    "Validation": [
+      {"title": "Report table is blank below the header", "symptom": "I can read the report labels, but there is nothing in the body of the table."},
+      {"title": "Expected transactions missing from report output", "symptom": "The generated report contains no transaction lines for the requested view."},
+      {"title": "Business reporting screen returns an empty result", "symptom": "The user opens the business report successfully and receives a result set with no rows."}
+    ],
+    "Test": [
+      {"title": "Report opens with an empty grid", "symptom": "The report grid appears normally but has no records anywhere in it."},
+      {"title": "No detail lines available for review", "symptom": "I need the report for a reconciliation and cannot find any detail lines in the output."},
+      {"title": "Reporting request yields no business records", "symptom": "The request reaches the report view, which shows an empty list of business records."},
+      {"title": "Finance table has lost all visible entries", "symptom": "The finance reporting table contains its usual headings without a single visible entry."},
+      {"title": "Empty results when opening the ledger report", "symptom": "The ledger report renders an empty body even though I expected reportable transactions."}
+    ],
+    "unseen_cause": "Reporting service account row access policy regression",
+    "unseen_detail": "Several colleagues receive the same empty report while unrelated report types still contain records."
+  },
+  "Issue tracking": {
+    "Historical": [
+      {"title": "Work item cannot be found on the team board", "symptom": "I can open the work item directly, but I cannot see its card on our board."},
+      {"title": "Board is missing a ticket that still exists", "symptom": "The ticket opens from its link and is absent from the board used in our standup."},
+      {"title": "Issue visible in search but absent from board", "symptom": "Searching returns the issue, while the team's board does not display it."},
+      {"title": "Task card does not appear in board view", "symptom": "The task detail page is available but there is no matching card in the board view."},
+      {"title": "Cannot locate my work on the planning board", "symptom": "My work item exists in the tracker and I cannot locate it on the planning board."}
+    ],
+    "Validation": [
+      {"title": "Existing issue omitted from the visible board", "symptom": "The issue can be retrieved separately, yet it is not included among the visible board cards."},
+      {"title": "Ticket link works while the board shows nothing", "symptom": "Following the ticket link opens its details, but browsing the board does not reveal the ticket."},
+      {"title": "Team cannot see a task during board review", "symptom": "We can look up the task in search and cannot find it while reviewing the team board."}
+    ],
+    "Test": [
+      {"title": "Card missing from our daily work view", "symptom": "The daily board view does not include my card, although its detail page is still accessible."},
+      {"title": "Known ticket absent from board columns", "symptom": "The reporter supplies a working ticket link and no column on the board shows that ticket."},
+      {"title": "Search and board show different work items", "symptom": "I find the work item in search results, then lose sight of it when I open the board."},
+      {"title": "Open task is invisible in team overview", "symptom": "The task can be read in its own window but does not appear in the team's board overview."},
+      {"title": "Planning view does not list an existing issue", "symptom": "An issue that opens normally from a direct link is missing from the planning board display."}
+    ],
+    "unseen_cause": "Board read model event consumer stalled",
+    "unseen_detail": "Newly created items are absent for several teammates, while older cards remain visible."
+  },
+  "Expenses": {
+    "Historical": [
+      {"title": "Cannot send my expense claim for approval", "symptom": "I reach the final step of the expense form, but the claim does not submit."},
+      {"title": "Expense report stays unfinished after submission", "symptom": "Pressing submit leaves the expense report on the review screen without a confirmation."},
+      {"title": "Claim submission does not complete", "symptom": "The expense workflow stops at submission and the claim remains outside the approval queue."},
+      {"title": "Travel expenses will not go through", "symptom": "I entered my travel expenses and cannot get past the final review step."},
+      {"title": "Reimbursement request cannot be sent", "symptom": "The reimbursement request remains in draft when I try to send it for review."}
+    ],
+    "Validation": [
+      {"title": "Expense form returns to review instead of submitting", "symptom": "After I submit the form, I am still on the review page with no submitted claim."},
+      {"title": "No completion response for expense submission", "symptom": "The submit action does not produce a completed expense request or an approval entry."},
+      {"title": "Unable to hand off reimbursement claim", "symptom": "My claim is ready to send, but the final submission step does not finish."}
+    ],
+    "Test": [
+      {"title": "Expense claim never reaches the approver", "symptom": "I attempt to submit the expense claim, and it remains with me instead of reaching approval."},
+      {"title": "Final expense step leaves the report in draft", "symptom": "The report still appears as a draft after I use the final submit control."},
+      {"title": "Submission blocked at reimbursement review", "symptom": "The reimbursement form cannot advance beyond its review screen to a submitted state."},
+      {"title": "Cannot finish sending a business expense report", "symptom": "I have reached the last screen of my business expense report without being able to send it."},
+      {"title": "Expense submission produces no confirmation", "symptom": "Submitting the expense request leaves the form open and no submission confirmation appears."}
+    ],
+    "unseen_cause": "Approval routing service request timeout",
+    "unseen_detail": "The form waits for nearly a minute after submit and then displays a generic failure message."
+  },
+  "Job scheduling": {
+    "Historical": [
+      {"title": "Routine job has not begun at the expected time", "symptom": "The scheduled time has passed and the routine job has no new execution entry."},
+      {"title": "Morning task did not run when expected", "symptom": "We expected the task this morning, but there is no sign that it started."},
+      {"title": "No execution recorded for scheduled task", "symptom": "The execution history contains no run for the task in the expected window."},
+      {"title": "Regular batch has not started", "symptom": "The regular batch was due to begin and still has no active run."},
+      {"title": "Automated task missed its usual start", "symptom": "I checked after the usual start time and could not find a new task execution."}
+    ],
+    "Validation": [
+      {"title": "Expected job run absent from history", "symptom": "The job history does not contain the execution we expected for this scheduled window."},
+      {"title": "Overnight task never appeared to begin", "symptom": "When I checked the overnight task this morning, there was no new run to inspect."},
+      {"title": "Timed process has no start record", "symptom": "The process was expected to start on its schedule but has no corresponding start record."}
+    ],
+    "Test": [
+      {"title": "No sign of the planned batch execution", "symptom": "The batch due for this window has not appeared in the list of executions."},
+      {"title": "Scheduled housekeeping still has not started", "symptom": "Our housekeeping task was due earlier and I cannot see any new execution for it."},
+      {"title": "Recurring job missing its expected run", "symptom": "No instance of the recurring job was started during the time the team expected."},
+      {"title": "Daily task is absent from current activity", "symptom": "The daily task should be underway, yet current activity and run history show no new instance."},
+      {"title": "Execution window passed without a job start", "symptom": "Operations observed no job start throughout the expected execution window."}
+    ],
+    "unseen_cause": "Scheduler leader lease acquisition failure",
+    "unseen_detail": "Several unrelated scheduled tasks have no new execution entries during the same period."
+  },
+  "Storage": {
+    "Historical": [
+      {"title": "Cannot save a document to the team folder", "symptom": "Saving my document to the team folder fails before the file is stored."},
+      {"title": "File copy into shared storage does not complete", "symptom": "The copy operation stops without placing the new file in the shared location."},
+      {"title": "Workspace rejects a new file save", "symptom": "A write attempt to the shared workspace returns a failure and creates no file."},
+      {"title": "Team cannot store the handoff document", "symptom": "We tried saving the handoff document in the shared folder, but the save did not succeed."},
+      {"title": "Unable to add files to the shared directory", "symptom": "New files do not appear in the shared directory after attempts to save them there."}
+    ],
+    "Validation": [
+      {"title": "Document save fails at the shared destination", "symptom": "The document remains unsaved when I choose the shared destination."},
+      {"title": "Write operation produces no stored file", "symptom": "The requested write to shared storage ends unsuccessfully with no persisted output."},
+      {"title": "Cannot put the completed report in our folder", "symptom": "I finished the report but cannot save a copy into the folder the team uses."}
+    ],
+    "Test": [
+      {"title": "Shared location will not accept my document", "symptom": "My attempt to place the document in the shared location ends with a save failure."},
+      {"title": "New file cannot be written to team storage", "symptom": "The file creation request fails before a new file becomes visible in team storage."},
+      {"title": "Saving to the department folder does not work", "symptom": "I select the department folder and the save operation finishes without storing my document."},
+      {"title": "Copy to workspace ends unsuccessfully", "symptom": "Copying an output file into the workspace reports failure and leaves no destination file."},
+      {"title": "Unable to store the latest handoff file", "symptom": "The latest handoff file cannot be saved in the shared directory used by the next shift."}
+    ],
+    "unseen_cause": "Storage volume entered read-only mode after filesystem errors",
+    "unseen_detail": "Existing documents can still be opened, but creating a new empty folder also fails."
+  },
+  "Data refresh": {
+    "Historical": [
+      {"title": "Dashboard figures have not moved forward", "symptom": "The dashboard keeps showing the earlier figures instead of the latest business activity."},
+      {"title": "Today's activity is missing from the dashboard", "symptom": "I can see the dashboard, but its numbers do not include the activity we expected today."},
+      {"title": "Analytics view still displays older results", "symptom": "The analytics view presents the previous results without the newer records expected by the team."},
+      {"title": "Reporting tiles remain on yesterday's numbers", "symptom": "The dashboard tiles still show the numbers I noted yesterday."},
+      {"title": "Latest operations are absent from the metrics page", "symptom": "The metrics page opens normally and has not incorporated the most recent operations."}
+    ],
+    "Validation": [
+      {"title": "Dashboard totals are behind current activity", "symptom": "Current activity is not reflected in the totals displayed on the dashboard."},
+      {"title": "Same old figures on the analytics screen", "symptom": "I returned to the analytics screen and found the earlier figures with none of the expected additions."},
+      {"title": "Published view does not show recent records", "symptom": "The displayed data stops before the recent records that users expect to review."}
+    ],
+    "Test": [
+      {"title": "Metrics display has not caught up with the day", "symptom": "The metrics display continues to present older numbers despite additional business activity."},
+      {"title": "Recent transactions are missing from dashboard totals", "symptom": "Our recent transactions are not represented in the dashboard's visible totals."},
+      {"title": "Analytics results look unchanged since the last shift", "symptom": "The results on screen match those from the previous shift and omit the newer activity."},
+      {"title": "Data view ends before the latest reporting period", "symptom": "The data view contains earlier records while the latest expected records are absent."},
+      {"title": "Dashboard still presents the earlier business picture", "symptom": "I need the current figures, but the dashboard continues to display the earlier set of values."}
+    ],
+    "unseen_cause": "Incremental ingestion watermark advanced beyond unprocessed records",
+    "unseen_detail": "Some recent records appear in the view while another group from the same day remains absent."
+  },
+  "Build queue": {
+    "Historical": [
+      {"title": "Build remains queued without starting", "symptom": "The submitted build sits in the queue and has not begun executing any steps."},
+      {"title": "My pipeline is still waiting to run", "symptom": "I submitted the pipeline earlier and it remains waiting with no build output."},
+      {"title": "Queued build has no execution activity", "symptom": "The build request is accepted, but no execution activity follows the queue entry."},
+      {"title": "Compilation request never gets underway", "symptom": "The compilation request stays pending and does not reach its first build step."},
+      {"title": "Build job is waiting indefinitely", "symptom": "The job has been waiting much longer than usual without producing a build log."}
+    ],
+    "Validation": [
+      {"title": "Accepted pipeline run does not begin", "symptom": "The pipeline run appears in the queue, but none of its tasks have started."},
+      {"title": "No progress beyond the build waiting screen", "symptom": "I keep seeing the build waiting screen and there is no execution output to read."},
+      {"title": "Build request remains pending in the queue", "symptom": "The queued request has not transitioned into an executing build."}
+    ],
+    "Test": [
+      {"title": "Submitted build is not reaching its first step", "symptom": "The build was submitted successfully and continues waiting before the first step begins."},
+      {"title": "Pipeline queue entry has no running job", "symptom": "An entry exists for the pipeline request, but no build execution has started from it."},
+      {"title": "Waiting build is holding up the release check", "symptom": "We cannot perform the release check because the build remains queued without any output."},
+      {"title": "Build execution never follows submission", "symptom": "Submitting the build produces a waiting entry that stays there without starting work."},
+      {"title": "No build log after a long wait", "symptom": "The request is still waiting in the build queue and no step log has appeared."}
+    ],
+    "unseen_cause": "Orphaned build concurrency semaphore",
+    "unseen_detail": "This pipeline remains waiting while another pipeline in the same project starts and finishes."
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "before": {
+    "Historical": {
+      "rows": 1000,
+      "subcategories": {
+        "VPN": 50,
+        "Wireless": 50,
+        "Name resolution": 50,
+        "Single sign-on": 50,
+        "Multifactor": 50,
+        "Entitlements": 50,
+        "Mail sync": 50,
+        "Calendar": 50,
+        "File sharing": 50,
+        "Printing": 50,
+        "Audio": 50,
+        "Device updates": 50,
+        "Payroll": 50,
+        "ERP reporting": 50,
+        "Issue tracking": 50,
+        "Expenses": 50,
+        "Job scheduling": 50,
+        "Storage": 50,
+        "Data refresh": 50,
+        "Build queue": 50
+      },
+      "priorities": {
+        "P1": 250,
+        "P2": 250,
+        "P3": 250,
+        "P4": 250
+      },
+      "priority_pairs": {
+        "High/High": 250,
+        "High/Medium": 250,
+        "Medium/Medium": 250,
+        "Low/Low": 250
+      },
+      "unique_titles": 195,
+      "unique_symptoms": 40,
+      "unique_descriptions": 933,
+      "exact_history_overlap": {
+        "title": 1000,
+        "description": 1000,
+        "symptoms": 1000
+      }
+    },
+    "Validation": {
+      "rows": 100,
+      "subcategories": {
+        "VPN": 5,
+        "Wireless": 5,
+        "Name resolution": 5,
+        "Single sign-on": 5,
+        "Multifactor": 5,
+        "Entitlements": 5,
+        "Mail sync": 5,
+        "Calendar": 5,
+        "File sharing": 5,
+        "Printing": 5,
+        "Audio": 5,
+        "Device updates": 5,
+        "Payroll": 5,
+        "ERP reporting": 5,
+        "Issue tracking": 5,
+        "Expenses": 5,
+        "Job scheduling": 5,
+        "Storage": 5,
+        "Data refresh": 5,
+        "Build queue": 5
+      },
+      "priorities": {
+        "P2": 25,
+        "P3": 25,
+        "P4": 25,
+        "P1": 25
+      },
+      "priority_pairs": {
+        "High/Medium": 25,
+        "Medium/Medium": 25,
+        "Low/Low": 25,
+        "High/High": 25
+      },
+      "unique_titles": 79,
+      "unique_symptoms": 38,
+      "unique_descriptions": 100,
+      "application_lookup_accuracy": 1.0,
+      "exact_history_overlap": {
+        "title": 99,
+        "description": 0,
+        "symptoms": 100
+      }
+    },
+    "Test": {
+      "rows": 200,
+      "subcategories": {
+        "VPN": 10,
+        "Wireless": 10,
+        "Name resolution": 10,
+        "Single sign-on": 10,
+        "Multifactor": 10,
+        "Entitlements": 10,
+        "Mail sync": 10,
+        "Calendar": 10,
+        "File sharing": 10,
+        "Printing": 10,
+        "Audio": 10,
+        "Device updates": 10,
+        "Payroll": 10,
+        "ERP reporting": 10,
+        "Issue tracking": 10,
+        "Expenses": 10,
+        "Job scheduling": 10,
+        "Storage": 10,
+        "Data refresh": 10,
+        "Build queue": 10
+      },
+      "priorities": {
+        "P4": 50,
+        "P3": 50,
+        "P1": 50,
+        "P2": 50
+      },
+      "priority_pairs": {
+        "Low/Low": 50,
+        "Medium/Medium": 50,
+        "High/High": 50,
+        "High/Medium": 50
+      },
+      "unique_titles": 116,
+      "unique_symptoms": 40,
+      "unique_descriptions": 200,
+      "application_lookup_accuracy": 1.0,
+      "exact_history_overlap": {
+        "title": 197,
+        "description": 0,
+        "symptoms": 200
+      }
+    }
+  },
+  "after": {
+    "Historical": {
+      "rows": 1000,
+      "subcategories": {
+        "VPN": 50,
+        "Wireless": 50,
+        "Name resolution": 50,
+        "Single sign-on": 50,
+        "Multifactor": 50,
+        "Entitlements": 50,
+        "Mail sync": 50,
+        "Calendar": 50,
+        "File sharing": 50,
+        "Printing": 50,
+        "Audio": 50,
+        "Device updates": 50,
+        "Payroll": 50,
+        "ERP reporting": 50,
+        "Issue tracking": 50,
+        "Expenses": 50,
+        "Job scheduling": 50,
+        "Storage": 50,
+        "Data refresh": 50,
+        "Build queue": 50
+      },
+      "priorities": {
+        "P1": 250,
+        "P2": 250,
+        "P3": 250,
+        "P4": 250
+      },
+      "priority_pairs": {
+        "High/High": 250,
+        "High/Medium": 125,
+        "High/Low": 84,
+        "Medium/Low": 84,
+        "Medium/High": 125,
+        "Medium/Medium": 83,
+        "Low/Medium": 83,
+        "Low/High": 83,
+        "Low/Low": 83
+      },
+      "unique_titles": 100,
+      "unique_symptoms": 100,
+      "unique_descriptions": 1000,
+      "exact_history_overlap": {
+        "title": 1000,
+        "description": 1000,
+        "symptoms": 1000
+      }
+    },
+    "Validation": {
+      "rows": 100,
+      "subcategories": {
+        "VPN": 5,
+        "Wireless": 5,
+        "Name resolution": 5,
+        "Single sign-on": 5,
+        "Multifactor": 5,
+        "Entitlements": 5,
+        "Mail sync": 5,
+        "Calendar": 5,
+        "File sharing": 5,
+        "Printing": 5,
+        "Audio": 5,
+        "Device updates": 5,
+        "Payroll": 5,
+        "ERP reporting": 5,
+        "Issue tracking": 5,
+        "Expenses": 5,
+        "Job scheduling": 5,
+        "Storage": 5,
+        "Data refresh": 5,
+        "Build queue": 5
+      },
+      "priorities": {
+        "P2": 25,
+        "P3": 25,
+        "P4": 25,
+        "P1": 25
+      },
+      "priority_pairs": {
+        "High/Medium": 13,
+        "High/Low": 9,
+        "Medium/Medium": 8,
+        "Medium/Low": 9,
+        "Low/Medium": 8,
+        "High/High": 25,
+        "Medium/High": 12,
+        "Low/High": 8,
+        "Low/Low": 8
+      },
+      "unique_titles": 60,
+      "unique_symptoms": 60,
+      "unique_descriptions": 100,
+      "application_lookup_accuracy": 0.15,
+      "exact_history_overlap": {
+        "title": 0,
+        "description": 0,
+        "symptoms": 0
+      }
+    },
+    "Test": {
+      "rows": 200,
+      "subcategories": {
+        "VPN": 10,
+        "Wireless": 10,
+        "Name resolution": 10,
+        "Single sign-on": 10,
+        "Multifactor": 10,
+        "Entitlements": 10,
+        "Mail sync": 10,
+        "Calendar": 10,
+        "File sharing": 10,
+        "Printing": 10,
+        "Audio": 10,
+        "Device updates": 10,
+        "Payroll": 10,
+        "ERP reporting": 10,
+        "Issue tracking": 10,
+        "Expenses": 10,
+        "Job scheduling": 10,
+        "Storage": 10,
+        "Data refresh": 10,
+        "Build queue": 10
+      },
+      "priorities": {
+        "P4": 50,
+        "P3": 50,
+        "P1": 50,
+        "P2": 50
+      },
+      "priority_pairs": {
+        "Medium/Low": 17,
+        "High/Low": 17,
+        "High/High": 50,
+        "Low/Medium": 17,
+        "High/Medium": 25,
+        "Medium/Medium": 17,
+        "Medium/High": 25,
+        "Low/Low": 16,
+        "Low/High": 16
+      },
+      "unique_titles": 100,
+      "unique_symptoms": 100,
+      "unique_descriptions": 200,
+      "application_lookup_accuracy": 0.085,
+      "exact_history_overlap": {
+        "title": 0,
+        "description": 0,
+        "symptoms": 0
+      }
+    }
+  },
+  "dataset_manifest": "../../data/supplied/manifest.json",
+  "limitations": [
+    "Exact string separation is not semantic independence.",
+    "All examples and outcomes remain synthetic.",
+    "Balance refers to complete splits, not the Normal-access filtered evaluation."
+  ]
+}

@@ -24,7 +24,7 @@ def test_supplied_splits_are_disjoint_and_only_history_is_indexed():
 def test_restricted_and_future_history_never_enter_search_results():
     store=MemoryStore()
     now=datetime(2026,1,7,tzinfo=timezone.utc)
-    hits=store.search('private sites gateway VPN', {'application':'VPN Client'}, now)
+    hits=store.search('private sites gateway VPN', {'application':'Corporate Workspace'}, now)
     assert hits
     for hit in hits:
         assert hit['visibility']=='demo'

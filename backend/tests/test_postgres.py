@@ -30,7 +30,7 @@ def test_durable_session_scoped_workflow(store):
     client = TestClient(create_app(store=store))
     token = client.post('/api/v1/sessions').json()['token']
     client.headers['Authorization'] = 'Bearer ' + token
-    body = dict(title='VPN unavailable', description='Private sites are unreachable. The profile still lists the previous gateway.', application='VPN Client', application_version='5.2', environment='prod')
+    body = dict(title='VPN unavailable', description='Private sites are unreachable. The profile still lists the previous gateway.', application='Corporate Workspace', application_version='5.2', environment='prod')
     created = client.post('/api/v1/tickets', json=body, headers={'Idempotency-Key':'ticket-pg-001'})
     assert created.status_code == 201, created.text
     tid = created.json()['id']
@@ -80,8 +80,8 @@ def test_concurrent_idempotency_and_rollback(store):
 
 def test_filtered_lexical_and_vector_search(store, monkeypatch):
     now = datetime(2026,12,10,tzinfo=timezone.utc)
-    hits = store.search('private sites previous gateway', {'application':'VPN Client', 'environment':'prod'}, now)
-    assert 'KB0001' in {h['id'] for h in hits}
+    hits = store.search('private sites previous gateway', {'application':'Corporate Workspace', 'environment':'prod'}, now)
+    assert 'KB0001-W1' in {h['id'] for h in hits}
     assert any(h['source_type']=='ticket' for h in hits)
     assert store.search('private sites gateway', {'application':'nonexistent'}, now) == []
     assert store.search('private sites gateway', {'date_from':'2027-01-01'}, now) == []
@@ -90,9 +90,9 @@ def test_filtered_lexical_and_vector_search(store, monkeypatch):
     import json
     with store.connection() as conn, conn.transaction(force_rollback=True), monkeypatch.context() as patch:
         patch.setattr(store.local, 'connection', conn, raising=False)
-        conn.execute("UPDATE evidence_sources SET embedding=%s::vector, embedding_model='text-embedding-3-small' WHERE id='KB0001'", (json.dumps(vector),))
-        semantic = store.search('unmatchedword', {}, now, vector)
-        assert semantic[0]['id'] == 'KB0001'
+        conn.execute("UPDATE evidence_sources SET embedding=%s::vector, embedding_model='text-embedding-3-small' WHERE id='KB0001-W1'", (json.dumps(vector),))
+        semantic = store.search('unmatchedword', {'_retrieval_mode':'fused'}, now, vector)
+        assert semantic[0]['id'] == 'KB0001-W1'
         assert semantic[0]['semantic_match'] is True
         assert store.search('unmatchedword', {'application':'nonexistent'}, now, vector) == []
 
@@ -100,22 +100,24 @@ def test_filtered_lexical_and_vector_search(store, monkeypatch):
 def test_retrieval_label_requires_semantic_contribution(store, monkeypatch):
     import json
     from backend.ticket_api.analysis import Analyzer
+    from backend.ticket_api import storage
+    monkeypatch.setattr(storage,'retrieval_policy',lambda:{})
     vector = [1.0] + [0.0] * 1535
     class Provider:
         def embed(self, query):
             return vector
         def generate(self, *args):
             return {'recommendations': []}, 'test', 'fake'
-    ticket = {'description': 'VPN private sites previous gateway', 'application': 'VPN Client', 'environment': 'prod'}
+    ticket = {'description': 'VPN private sites previous gateway', 'application': 'Corporate Workspace', 'environment': 'prod'}
     now = datetime(2026,12,10,tzinfo=timezone.utc)
     with store.connection() as conn, conn.transaction(force_rollback=True), monkeypatch.context() as patch:
         patch.setattr(store.local, 'connection', conn, raising=False)
-        conn.execute("UPDATE evidence_sources SET embedding=NULL WHERE payload->>'application'='VPN Client'")
+        conn.execute("UPDATE evidence_sources SET embedding=NULL WHERE payload->>'application'='Corporate Workspace'")
         analyzer = Analyzer(store, Provider())
         lexical = analyzer.analyze(ticket, {}, now)
         assert lexical['kb_matches']
         assert lexical['retrieval_mode'] == 'lexical (no semantic matches)'
-        conn.execute("UPDATE evidence_sources SET embedding=%s::vector WHERE id='KB0001'", (json.dumps(vector),))
+        conn.execute("UPDATE evidence_sources SET embedding=%s::vector,embedding_model='text-embedding-3-small' WHERE id='KB0001-W1'", (json.dumps(vector),))
         assert analyzer.analyze(ticket, {}, now)['retrieval_mode'] == 'hybrid'
 
 
@@ -137,7 +139,7 @@ def test_runtime_role_cannot_change_schema_or_evidence(store):
         assert conn.execute('SELECT count(*) FROM tickets').fetchone()[0]>=0
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             with conn.transaction():
-                conn.execute("DELETE FROM evidence_sources WHERE id='KB0001'")
+                conn.execute("DELETE FROM evidence_sources WHERE id='KB0001-W1'")
 
 
 def test_concurrent_budget_is_global_and_survives_session_rollback(store):
@@ -161,3 +163,19 @@ def test_concurrent_budget_is_global_and_survives_session_rollback(store):
     finally:
         with store.connection() as conn:
             conn.execute('DELETE FROM classification_budgets WHERE day=%s', (day,))
+
+
+def test_activation_excludes_stale_ids_and_applies_approval_before_limits(store,monkeypatch):
+    from psycopg.types.json import Jsonb
+    from backend.tests.test_evidence import source
+    now=datetime(2026,12,10,tzinfo=timezone.utc)
+    with store.connection() as conn,conn.transaction(force_rollback=True),monkeypatch.context() as patch:
+        patch.setattr(store.local,'connection',conn,raising=False)
+        active=conn.execute('SELECT version FROM active_evidence_corpus WHERE singleton').fetchone()[0]
+        for i in range(8):
+            item=source(id=f'approval-test-{i}',title='approvalgate vpn',approval_status='Draft')
+            conn.execute('INSERT INTO evidence_sources(corpus_version,id,payload) VALUES (%s,%s,%s)',(active,item['id'],Jsonb(item)))
+        item=source(id='stale-only',title='staleonlytoken')
+        conn.execute('INSERT INTO evidence_sources(corpus_version,id,payload) VALUES (%s,%s,%s)',('legacy',item['id'],Jsonb(item)))
+        assert store.search('staleonlytoken',{},now)==[]
+        assert store.search('approvalgate',{},now)==[]

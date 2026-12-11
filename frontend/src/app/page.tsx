@@ -568,7 +568,7 @@ export default function Home() {
                           id="application"
                           name="application"
                           list="applications"
-                          placeholder="e.g. VPN Client"
+                          placeholder="e.g. Corporate Workspace"
                           maxLength={100}
                         />
                         <datalist id="applications">
@@ -683,8 +683,9 @@ export default function Home() {
                         <ClipboardList className="mx-auto mb-3 text-muted-foreground" />
                         <h3 className="font-medium">A fresh workspace</h3>
                         <p className="my-3 text-sm leading-6 text-muted-foreground">
-                          Create your first ticket to begin. Try a VPN Client
-                          issue with version 5.2 and a previous gateway profile.
+                          Create your first ticket to begin. Try a Corporate
+                          Workspace VPN issue with component version 5.2 and a
+                          previous gateway profile.
                         </p>
                         <Button
                           variant="outline"

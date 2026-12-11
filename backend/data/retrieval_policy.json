@@ -1,0 +1,11 @@
+{
+  "version": "retrieval-policy-v1",
+  "corpus_version": "5714f4123d88675f46d63fda508e534ae1920a0a4fd5e750300a321ad939d32b",
+  "mode": "lexical",
+  "candidate_limit": 5,
+  "selection_split": "validation only",
+  "embedding_model": "text-embedding-3-small",
+  "embedding_dimensions": 1536,
+  "semantic_procedure_gate": "confirmed source diagnostic; semantic similarity alone never authorizes a fix",
+  "dense_and_fused": "unavailable: no frozen embedding corpus; no paid API calls made"
+}

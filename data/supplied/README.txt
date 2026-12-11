@@ -1,19 +1,69 @@
-IT TICKET ASSISTANT | SYNTHETIC DATASET v1
-All people-free reports, labels, events, approvals, outcomes and timestamps are simulated. Dates and times use UTC. CSV files use UTF-8, a header row, comma delimiters and quoted fields. Empty cells represent unavailable or inapplicable values. Parse booleans explicitly.
+IT TICKET ASSISTANT | BALANCED SYNTHETIC DATASET v2
 
-START HERE
-1. Load taxonomy.csv, kb_articles.csv and tickets.csv. Use only dataset_split=Historical and status=Resolved for the historical index. At query time exclude records resolved after the incoming ticket's creation. Filter restricted records and articles by the analyst's access before ranking or showing excerpts. Normal and Restricted are demonstration access tiers.
-2. Feed validation_inputs.csv to tune your system. Freeze the configuration before running test_inputs.csv. These two ready-to-use views contain only information available at intake. Treat ticket_id as a join key. Keep the master tickets table and evaluation_key.csv outside the prediction prompt. Never feed classification, assignment, duplicate IDs, cause, resolution fields, outcome timestamps or evaluation annotations from the held-out rows to the model.
-3. Use only Approved articles as recommendation evidence, match version and check sensitivity. applicable_versions is a comma-separated list of allowed exact versions inside a CSV cell. Drafts and superseded articles are deliberate negative examples. A nonblank superseded_by points to the replacement. Referenced resolutions still need outcome review: Resolved is a workflow state, and some historical attempts failed or only provided temporary relief.
-4. Write actual runs to audit_log.csv and feedback.csv or import their headers as database schemas. Their lack of rows is intentional. Use JSON arrays in top_matches, evidence_ids, diagnostic_questions, diagnostic_answers and detected_conflicts. Join feedback by run_id and match_ticket_id. Valid verdicts: useful, incorrect, unresolved. Record an actual timestamp when resolution is verified.
+All tickets, labels, outcomes, timestamps and KB approval states are simulated.
+The language was agent-authored, not independently human- or vendor-reviewed.
+This is a development benchmark, not an untouched test or a production sample.
 
-INVENTORY AND BALANCE
-1,300 master tickets: 1,000 historical resolved records, 100 validation queries, 200 test queries. Every one of the 20 subcategories has 50 historical, 5 validation and 10 test rows. Six parent categories have 3 or 4 subcategories each, so parent totals differ. P1 through P4 each have 325 tickets. Business impact and urgency are synthetic intake signals deliberately aligned with priority; include a rules baseline when evaluating priority. These are balanced scenarios rather than a production prevalence estimate.
-44 distinct synthetic root causes: 40 historical causes and 4 test-only causes. Each subcategory has two established causes sharing symptom vocabulary. Some have no verified durable solution. There are 48 articles (36 Approved, 4 Draft, 8 Deprecated), 100 duplicate groups and 10 multi-report incident bursts. Each burst has historical reports arriving within a six-minute window. Affected-user counts are report estimates; do not sum them within an outage.
-Historical handling modes are evenly split (500 manual and 500 AI-assisted). Timings are generated, with no built-in speed benefit for AI. They support testing MTTR calculations only. Run a timed, counterbalanced analyst exercise to estimate real savings. Measure elapsed resolution time from creation to verified resolution for comparable completed cases, and disclose unresolved cases separately.
+BALANCE
+1,300 master tickets: 1,000 Historical, 100 Validation, 200 Test.
+Each of 20 subcategories has exactly 50 Historical, 5 Validation and 10 Test rows.
+Each priority has exactly 250 Historical, 25 Validation and 50 Test rows.
+Parent category totals differ because they contain different numbers of subcategories.
+All nine High/Medium/Low impact/urgency pairs occur in each split. Pair frequencies
+are intentionally unequal so that the existing policy and equal priority counts agree.
 
-SCORING AND DEMO
-Use category/subcategory/priority in tickets.csv for classification scoring. Report macro-F1 by subcategory and accuracy for priority. The generated language is templated, so strong scores need separate testing with human-authored tickets.
-For strict duplicate retrieval, a relevant history record shares a nonempty duplicate_group_id. For broader similarity, it shares root_cause_id; these definitions answer different questions. Compute Recall@5 and reciprocal rank over authorized historical records available at intake. Report the number of queries with eligible positives. Score abstention separately when no eligible positive exists.
-Validation and test include fresh reports about known historical incidents for duplicate retrieval; these share incident identity with historical rows by design. They also include independent cases without duplicate IDs. Results on known incidents do not measure generalization to new outages. Filter out the known-event queries for that analysis. Future independent cases occur later than historical data. The four unseen causes are absent from both history and KB; their subcategories are familiar.
-evaluation_key.csv is reviewer-only. Filter case_type for a ready demo: known incident follow-up, routine, clarification needed, failed prior attempt, knowledge gap, or unseen cause. diagnostic_answer is a simulated follow-up clue; reveal it only after a relevant clarification question. Case type is the primary scenario; conditions can overlap. For a conflict demo, compare successful historical cases with the same root cause against unsuccessful attempts. For a workaround example, filter resolution_category=Workaround. For privacy or article freshness demos, use sensitivity=Restricted or approval_status=Deprecated. Synthetic historical status can be Resolved even when verification failed; check resolution_success and resolution_category before recommending a prior step.
+APPLICATIONS AND KNOWLEDGE
+Four fictional suites host multiple components: Corporate Workspace, Finance
+Workspace, Engineering Workspace and Operations Workspace. The application field
+identifies the affected suite, not the responsible component or target category.
+The application_version field identifies the affected component's version.
+Payroll/Expenses exist in Corporate/Finance; Build queue/Issue tracking exist in
+Corporate/Engineering/Operations; ERP reporting exists in Corporate/Finance/Operations.
+The other components serve all four suites. These are authored demo deployments.
+178 KB applicability records are copies of 48 original articles, NOT 178 independent
+solutions. Preserve source_reference, approval_status, versions and sensitivity.
+Approval remains simulated; review_status explicitly records the lack of human review.
+
+LOADING AND LEAKAGE
+Only Historical AND Resolved tickets belong in the runtime history index.
+Exclude evidence resolved after the incoming ticket's creation and filter restricted
+records before ranking or display. Normal/Restricted are simulated access tiers.
+Use validation_inputs.csv and test_inputs.csv for prediction. Master labels,
+evaluation_key.csv and provenance.json are reviewer-only and must never be features.
+Only Approved, non-superseded, compatible KB articles may support a suggested path.
+Resolved status alone is not success: failed attempts and workarounds remain present.
+Match duplicate_group_id for strict duplicates; root_cause_id for broader relevance.
+Sharing a root cause alone does not establish a duplicate incident.
+
+SPLITS AND COVERAGE
+Split-specific banks contain distinct titles and symptom phrases; descriptions use
+separate sentence frames. Underlying known scenarios and diagnostic facts intentionally
+overlap. Exact-string separation does NOT establish semantic independence.
+20 test cases, one per subcategory, have test-only causes without KB answers. Their
+category remains familiar. They test missing resolution evidence, not unseen categories.
+Known-incident follow-ups retain historical incident identity and are a separate slice.
+The original four test-only causes were replaced as part of these 20 authored cases.
+provenance.json records the authoring family and synthetic review status for every ID.
+manifest.json records original archive, authoring, generator and output file hashes.
+
+EVALUATION
+Balanced counts refer to the complete files. Normal-access scoring excludes Restricted
+rows, so its class counts are not necessarily equal. Report both counts and exclusions.
+Fit confidence on Validation only and freeze policy before Test scoring. Test is an
+authored development/regression benchmark; do not claim independent final accuracy.
+Priority is policy-derived; include its rules baseline. Citation checks do not prove
+technical correctness or usefulness. A real analyst must review proposed resolutions.
+Generated manual/AI labels and timings only test arithmetic, never real time savings.
+audit_log.csv and feedback.csv are empty seed schemas; collect observed runs separately.
+No actual feedback, approval, completed resolution or MTTR improvement is fabricated.
+
+REPRODUCE
+From repository root:
+  python -m backend.scripts.build_dataset_v2 --publish
+  python -m backend.scripts.calibrate_classifier
+  python -m backend.scripts.evaluate --split validation
+  python -m backend.scripts.evaluate --split test
+Current evaluations go to eval/synthetic-v2; eval/hosted contains historical v1 runs.
+The generator refuses to overwrite nonempty audit/feedback CSVs. It changes local files,
+not a running database. Restart the demo backend to reload local sources.
+The untouched v1 input files are preserved in data/archive/synthetic-v1.zip.

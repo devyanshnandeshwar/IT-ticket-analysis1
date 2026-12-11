@@ -78,9 +78,9 @@ The browser never receives the database password or OpenAI key. The API validate
 
 ## Data and evaluation
 
-The supplied synthetic dataset contains **1,000 historical tickets, 48 knowledge articles, 100 validation inputs, and 200 test inputs**. The local classifier trains only on eligible resolved historical tickets available at intake time. Validation labels inform its confidence policy; test labels are used for scoring, not prediction.
+The balanced v2 synthetic dataset contains **1,000 historical tickets, 100 validation inputs, and 200 test inputs**. Every split has equal subcategory counts and equal P1–P4 counts. Its **178 KB applicability records derive from 48 original articles**, scoped to four fictional workspaces. The local classifier trains only on eligible resolved historical tickets available at intake time. Validation labels inform its confidence policy; test labels are used for scoring, not prediction.
 
-On the 171 Normal-access test inputs scored with PostgreSQL retrieval, subcategory macro-F1 was **0.994** and **23.4%** of classifications required review. These are results on templated synthetic data that has been inspected during development; they do not establish production accuracy or real-world time savings. No live OpenAI quality comparison has been run. See the [evaluation report](docs/evaluation-report.md) for denominators, retrieval metrics, errors, and limitations.
+On the 176 Normal-access v2 test inputs scored with local memory retrieval, subcategory macro-F1 was **0.942**. **All classifications require review** because no validation threshold met the existing reliability criterion. Application-only test classification dropped from 100% on v1 to 8.5% on v2. The 20 unseen-cause queries all withheld resolution recommendations. This agent-authored synthetic development benchmark does not establish production accuracy or real-world time savings. No live OpenAI or v2 PostgreSQL quality comparison has been run. See the [evaluation report](docs/evaluation-report.md) and [dataset improvement report](docs/dataset-v2-report.md).
 
 ## Run locally
 
@@ -162,3 +162,5 @@ See [the handoff plan](docs/project-plan.md) for acceptance work. Before a hoste
 ## Contributing
 
 Use a personal branch, run the relevant backend and frontend checks, and open a pull request for review. Keep commit messages clear and sign commits with `git commit -S`. See [the Git workflow](docs/git-workflow.md) and [verification commands](docs/DEPLOYMENT.md#verification-commands). No license file has been added; reuse terms should be agreed by the team before public distribution.
+
+Classifier retraining and retrieval experiments: [implementation report](docs/classifier-rag-implementation.md).

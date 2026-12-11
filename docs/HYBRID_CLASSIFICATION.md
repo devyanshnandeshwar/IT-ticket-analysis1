@@ -4,9 +4,9 @@ Implemented for the agreed FR-01/FR-05 improvement. The existing classification 
 
 ## Decision flow
 
-1. Fit/cache the local Naive Bayes classifier using only visible, resolved historical ticket text available at the ticket's intake time. No validation/test tickets or reviewer answers are training inputs.
+1. Load the frozen classifier artifact once. Predict from the shared title/description intake contract; never train during requests. A future artifact or mismatched active corpus causes local-model abstention. No validation/test tickets or reviewer answers are training inputs.
 2. Produce normalized class probabilities and compare the top label with the highest-ranked eligible historical/approved-KB evidence.
-3. Apply the versioned confidence policy only when the training corpus and taxonomy hashes match and its calibration timestamp precedes the ticket. A supported prediction above the validation-selected threshold stays local.
+3. Apply artifact calibration/acceptance only when its feature/taxonomy/corpus contracts and availability times match. Category acceptance is separate from resolution-evidence confidence. The current frozen baseline is uncalibrated and always requires review.
 4. Otherwise, request one structured OpenAI classification if explicitly configured and within budget. Send only allowlisted ticket fields, the taxonomy definitions/exclusions and at most five short evidence excerpts. Classification does not depend on an available resolution article.
 5. Validate the taxonomy pair, source IDs and exact ticket excerpt. Refusal, incomplete/invalid output, timeout or exhausted budget leaves the local suggestion flagged for review. Unknown information remains unknown. OpenAI predictions always require analyst review until their confidence is independently calibrated.
 6. The analyst confirms, corrects or requests information. Reviews are appended separately; original predictions, priority, ticket state and resolution timestamps are unchanged. Corrections do not silently retrain the classifier.
@@ -15,22 +15,15 @@ Implemented for the agreed FR-01/FR-05 improvement. The existing classification 
 
 `backend/data/taxonomy.json` defines the 20 supplied category/subcategory pairs. Its explanatory definitions/exclusions are implementation assumptions for team review, not additional ground-truth labels supplied by HCLTech.
 
-`python -m backend.scripts.calibrate_classifier` reproducibly creates `backend/data/classification_policy.json` using 912 Normal historical tickets and 57 Normal validation tickets created after the final historical resolution. Forty-three validation rows are excluded for time or scope. Test labels are not used for fitting.
+Run `python -m backend.scripts.audit_splits`, then `python -m backend.scripts.train_classifier` for the current offline experiment. The original CSV partitions remain 1,000/100/200 because grouped 900/200/200 quotas are infeasible. The 912 accessible historical examples contain 19 labels; Payroll has no eligible training history. Each accessible label also lacks enough independent groups for valid nested cross-validation and calibration. No candidate is promoted, and no acceptance threshold is selected.
 
-The policy reports smoothed observed accuracy within five probability bins; at least 20 validation observations are required to use a bin. It chooses the lowest observed score threshold whose supported validation predictions have a 95% Wilson lower precision bound of at least 0.90 and at least 20 observations. Those are provisional demo acceptance criteria, not a production SLA. If no threshold meets them, every classification requires review.
+The serving default is `backend/data/classifier.json`, a safe JSON Naive Bayes snapshot trained on the same intake text used in inference. Optional `CLASSIFIER_ARTIFACT` selects a trusted local candidate bundle; checksums do not make untrusted joblib files safe. Experimental logistic/SVM artifacts and complete metadata are under the ignored `backend/artifacts/retraining/` directory. The uncalibrated SVM shadow model has no probability-serving path.
 
-The current selected threshold is about 0.9982; the populated confidence bin has 57 correct observations and a smoothed estimate of 58/59 (about 0.983). These templated examples do not establish generalization. Threshold selection and bin fitting share a small validation set, so their apparent accuracy is optimistic. The test set has been inspected in prior work; it is a regression set, not a fresh final holdout.
+For a future eligible dataset, calibration uses held-out grouped predictions within training, and threshold selection uses independent, chronologically eligible validation labels only. Acceptance retains the existing minimum of 20 validation examples and a 95% Wilson precision lower bound of at least 0.90. Current data has only nine independent label/time-eligible validation examples, so accepted count is zero and accepted precision is unavailable. Test results never select a threshold or candidate.
 
-Replay assumes labels were available by the last validation creation/resolution timestamp because actual annotation times are absent. Before that timestamp the policy is disabled. Changes to the training corpus or taxonomy invalidate it automatically. Changes to classifier logic must bump `VERSION` and rerun calibration. Do not retrofit calibration to earlier evaluation tickets or loosen thresholds based on test errors.
+The previous `calibrate_classifier` CLI and `classification_policy.json` are legacy experimental artifacts. Their validation bins do not calibrate the new frozen bundle. See the [implementation report](classifier-rag-implementation.md) for current cohort distributions, both macro-F1 conventions, confidence diagnostics, reproduction, rollback and unavailable checks.
 
-Returned confidence types distinguish:
-
-- `validation-bin estimate (synthetic)`: aggregate empirical local reliability, not certainty for the individual ticket.
-- `uncalibrated local probability`: normalized Naive Bayes score, not measured accuracy.
-- `uncalibrated model self-report`: OpenAI's stated confidence; never auto-accepted.
-- `not available`: insufficient classifier evidence.
-
-`requires_review=false` means the local routing gate passed, not that an analyst verified the ticket. All resolution paths still require human review.
+Returned confidence types distinguish uncalibrated local probability, uncalibrated OpenAI self-report, unavailable confidence, and grouped calibrated probability only when a future artifact actually meets that contract. The legacy validation-bin estimate remains available solely for explicitly constructed legacy fixtures. `automatic_accepted`, `requires_review`, and `resolution_evidence_confidence` are separate fields; a category prediction does not establish a supported fix. Every resolution path still requires human review.
 
 ## OpenAI configuration and cost controls
 

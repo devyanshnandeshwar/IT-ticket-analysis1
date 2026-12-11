@@ -1,0 +1,14 @@
+{
+  "version": "classifier-rag-challenges-v1",
+  "status": "agent-authored synthetic regressions; not independently adjudicated",
+  "cases": [
+    {"id":"paraphrase","ticket":{"title":"Work pages stay blank","description":"I get through remote sign-in, but our private pages remain inaccessible. The profile still lists the previous gateway.","application":"Corporate Workspace","application_version":"5.2","environment":"prod"},"expect":"reviewed_path"},
+    {"id":"ambiguous","ticket":{"title":"Cannot work","description":"Something stopped responding. Please help."},"expect":"clarify"},
+    {"id":"misleading-code","ticket":{"title":"Unclear failure","description":"The displayed code is VPN-201 but I have not checked the relevant configuration.","application":"Corporate Workspace","application_version":"5.2","environment":"prod"},"expect":"clarify"},
+    {"id":"wrong-cause","ticket":{"title":"Remote pages inaccessible","description":"VPN-201 appears. I have not checked the old gateway setting.","application":"Corporate Workspace","application_version":"5.2","environment":"prod","diagnostic_answers":{"KB0001-W1":"no","KB0002-W1":"no"}},"expect":"clarify"},
+    {"id":"outdated-version","ticket":{"title":"Remote pages inaccessible","description":"Private sites are unreachable. The profile still lists the previous gateway.","application":"Corporate Workspace","application_version":"0.0","environment":"prod"},"expect":"clarify"},
+    {"id":"failed-fix","ticket":{"title":"Remote pages inaccessible","description":"Private sites are unreachable. The profile still lists the previous gateway. Already attempted without resolving the symptom: Import the approved gateway profile. Please reassess before repeating it.","application":"Corporate Workspace","application_version":"5.2","environment":"prod"},"expect":"clarify"},
+    {"id":"missing-environment","ticket":{"title":"Remote pages inaccessible","description":"Private sites are unreachable. The profile still lists the previous gateway.","application":"Corporate Workspace","application_version":"5.2"},"expect":"clarify"},
+    {"id":"unsupported-category","ticket":{"title":"Pantry appliance leaking","description":"Coffee machine leaks water from its tank beside the pantry sink."},"expect":"clarify"}
+  ]
+}

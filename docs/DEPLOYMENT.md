@@ -43,7 +43,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`, start a session, and create a ticket. Example: application `VPN Client`, version `5.2`, environment `prod`, description `Private sites are unreachable. The profile still lists the previous gateway. VPN-201.` Use only synthetic/deidentified information. API docs are at `http://localhost:8000/docs`.
+Open `http://localhost:3000`, start a session, and create a ticket. Example: application `Corporate Workspace`, version `5.2`, environment `prod`, description `Private sites are unreachable. The profile still lists the previous gateway. VPN-201.` Use only synthetic/deidentified information. API docs are at `http://localhost:8000/docs`.
 
 For durable local PostgreSQL:
 
@@ -130,3 +130,10 @@ npm run test:e2e
 Playwright starts a local API and serves the actual static export; ports 8000 and 3000 must be free. It uses synthetic memory data and explicitly disables provider credentials. CI runs PostgreSQL tests, evaluation, a production build, and browser workflows.
 
 Before sharing a hosted demo, verify: create → analyze → confirm source → feedback → resolve → reopen → export, a manual ticket, cross-session 404s, and persistence after a Render restart. These hosted checks require configured cloud accounts and are separate from the local tests.
+
+
+## Versioned classifier and corpus prerequisite
+
+The local retraining implementation requires migration 004 and a fully staged/activated corpus for PostgreSQL serving. Database preparation is a separate authorized operation; it was not performed by the implementation task. Seeding retains versioned snapshots and atomically changes the active pointer, excluding stale v1 IDs. An unmatched classifier/corpus snapshot abstains rather than accepting categories. Pair any corpus rollback with its matching classifier artifact.
+
+The checked-in JSON classifier needs no ML training dependencies at runtime. Training or serving an explicitly configured trusted joblib candidate additionally uses `backend/requirements-ml.txt`. The validation-selected retrieval policy defaults to lexical mode; `RAG_RETRIEVAL_MODE=dense` or `fused` is an experimental operator override, with separate untuned candidate defaults. Dense/fused quality has not been measured locally. See [the implementation report](classifier-rag-implementation.md) before selecting a model or changing a database.

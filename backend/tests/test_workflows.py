@@ -106,13 +106,13 @@ def test_context_update_preserves_lifecycle_and_snapshot():
     ticket = create_ticket(c).json()
     url=f"/api/v1/tickets/{ticket['id']}"
     before=c.post(url+'/analyses',json={},headers={'Idempotency-Key':'snapshot-before'}).json()
-    context={'application':'VPN Client','application_version':'5.2','environment':'prod','impact':'high','urgency':'medium'}
+    context={'application':'Corporate Workspace','application_version':'5.2','environment':'prod','impact':'high','urgency':'medium'}
     updated=c.post(url+'/context',json=context,headers={'Idempotency-Key':'context-update-01'})
     assert updated.status_code==200
     assert updated.json()['created_at']==ticket['created_at']
     audit=c.get(f"/api/v1/analyses/{before['id']}/audit").json()
     assert audit['analysis']['input_snapshot']['application']=='VPN'
-    assert audit['ticket']['application']=='VPN Client'
+    assert audit['ticket']['application']=='Corporate Workspace'
 
 
 def test_redaction_covers_metadata_feedback_and_outcome_notes():
