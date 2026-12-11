@@ -100,7 +100,7 @@ def test_filtered_lexical_and_vector_search(store, monkeypatch):
 def test_retrieval_label_requires_semantic_contribution(store, monkeypatch):
     import json
     from backend.ticket_api.analysis import Analyzer
-    from backend.ticket_api import storage
+    from backend.ticket_api import retrieval as storage
     monkeypatch.setattr(storage,'retrieval_policy',lambda:{})
     vector = [1.0] + [0.0] * 1535
     class Provider:

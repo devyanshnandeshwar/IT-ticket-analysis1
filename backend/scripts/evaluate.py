@@ -21,7 +21,7 @@ OUTPUT=ROOT/'eval/synthetic-v2'
 
 def policy_hash():
     digest=hashlib.sha256()
-    for name in ('analysis.py','storage.py','baseline.py','redact.py','classification.py','provider.py','features.py','frozen_classifier.py'):
+    for name in ('analysis.py','storage.py','baseline.py','redact.py','classification.py','provider.py','features.py','frozen_classifier.py','retrieval.py','taxonomy.py'):
         digest.update((ROOT/'backend/ticket_api'/name).read_bytes())
     digest.update((ROOT/'backend/data/supplied/sources.json').read_bytes())
     digest.update((ROOT/'data/supplied/manifest.json').read_bytes())

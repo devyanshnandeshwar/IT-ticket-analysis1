@@ -87,7 +87,7 @@ def test_uncertain_or_denied_clue_never_authorizes_semantic_procedure(descriptio
 
 
 def test_lexical_tuned_policy_does_not_implicitly_enable_fused_mode(monkeypatch):
-    from backend.ticket_api import storage
+    from backend.ticket_api import retrieval as storage
     vector=[1.0]+[0.0]*1535
     store=MemoryStore(sources=[source(embedding=vector,embedding_model=storage.EMBEDDING_MODEL)])
     monkeypatch.setattr(storage,'retrieval_policy',lambda:{'corpus_version':store.corpus_version,'mode':'lexical','candidate_limit':5})

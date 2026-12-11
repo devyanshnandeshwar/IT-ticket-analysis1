@@ -1,32 +1,24 @@
 """Hybrid classification with explicit provenance, temporal boundaries and abstention."""
+
 import hashlib
 import json
 import os
 from datetime import datetime, timezone
-from functools import lru_cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from .baseline import TextBaseline
-from .privacy import clean
 from .features import intake_text
+from .privacy import clean
+from .taxonomy import (
+    DATA as DATA,
+    digest as digest,
+    load_taxonomy as load_taxonomy,
+    valid_label as valid_label,
+)
 
-DATA = Path(__file__).parents[1] / 'data'
 VERSION = 'hybrid-classification-v1'
-
-
-def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
-
-
-@lru_cache(maxsize=1)
-def load_taxonomy():
-    return json.loads((DATA / 'taxonomy.json').read_text())
-
-
-def valid_label(category, subcategory):
-    return any(r['category'] == category and r['subcategory'] == subcategory for r in load_taxonomy()['labels'])
 
 
 class ModelDecision(BaseModel):
@@ -54,54 +46,92 @@ class HybridClassifier:
         self.taxonomy = load_taxonomy()
         self.taxonomy_sha256 = digest(self.taxonomy)
         policy_path = DATA / 'classification_policy.json'
-        self.policy = policy if policy is not None else (json.loads(policy_path.read_text()) if policy_path.exists() else {})
+        self.policy = (
+            policy
+            if policy is not None
+            else (json.loads(policy_path.read_text()) if policy_path.exists() else {})
+        )
 
         self.frozen = None
         configured = os.getenv('CLASSIFIER_ARTIFACT')
         default = DATA / 'classifier.json'
         custom_sources = getattr(store, 'custom_sources', False)
-        artifact = Path(configured) if configured else (default if not custom_sources and default.exists() else None)
+        artifact = (
+            Path(configured)
+            if configured
+            else (default if not custom_sources and default.exists() else None)
+        )
         if artifact:
             from .frozen_classifier import FrozenClassifier
+
             self.frozen = FrozenClassifier(artifact)
             self.startup = None
         elif custom_sources:
             # Explicit disposable fixtures/bootstrap only; never fit in local()/classify().
             sources = store.training_sources(datetime.max.replace(tzinfo=timezone.utc))
-            rows = [{'id': s['id'], 'title': s['title'], 'description': s.get('intake_description', s['text']),
-                     'category': s['category'], 'subcategory': s['subcategory']}
-                    for s in sources if valid_label(s['category'],s['subcategory'])]
-            rows.sort(key=lambda r:r['id'])
-            self.startup = {'model': TextBaseline().fit(rows), 'training_rows': len(rows),
-                            'training_sha256': hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest(),
-                            'available_at': max([datetime.fromisoformat(s['available_at']) for s in sources] +
-                                                [datetime.min.replace(tzinfo=timezone.utc)])}
+            rows = [
+                {
+                    'id': s['id'],
+                    'title': s['title'],
+                    'description': s.get('intake_description', s['text']),
+                    'category': s['category'],
+                    'subcategory': s['subcategory'],
+                }
+                for s in sources
+                if valid_label(s['category'], s['subcategory'])
+            ]
+            rows.sort(key=lambda r: r['id'])
+            self.startup = {
+                'model': TextBaseline().fit(rows),
+                'training_rows': len(rows),
+                'training_sha256': hashlib.sha256(
+                    json.dumps(rows, sort_keys=True).encode()
+                ).hexdigest(),
+                'available_at': max(
+                    [datetime.fromisoformat(s['available_at']) for s in sources]
+                    + [datetime.min.replace(tzinfo=timezone.utc)]
+                ),
+            }
         else:
             self.startup = None
 
     def local(self, ticket, cutoff):
         if self.frozen:
-            metadata=self.frozen.metadata
-            if metadata.get('corpus_version') and metadata['corpus_version']!=getattr(self.store,'corpus_version',None):
-                return {'scores':[],'training_sha256':self.frozen.sha256,'training_rows':metadata['training_rows'],
-                        'frozen':True,'automatic_accepted':False,'calibrated':False,'model_name':metadata['model_name'],
-                        'unavailable_reason':'classifier_corpus_mismatch'}
+            metadata = self.frozen.metadata
+            if metadata.get('corpus_version') and metadata['corpus_version'] != getattr(
+                self.store, 'corpus_version', None
+            ):
+                return self.frozen.unavailable('classifier_corpus_mismatch')
             return self.frozen.predict(ticket, cutoff)
         if not self.startup:
             return {'scores': [], 'training_sha256': digest([]), 'training_rows': 0}
         snapshot = self.startup
-        scores = snapshot['model'].predict_scores(intake_text(ticket)) if snapshot['available_at'] <= cutoff else []
-        return {'scores':scores, 'training_sha256':snapshot['training_sha256'], 'training_rows':snapshot['training_rows']}
+        scores = (
+            snapshot['model'].predict_scores(intake_text(ticket))
+            if snapshot['available_at'] <= cutoff
+            else []
+        )
+        return {
+            'scores': scores,
+            'training_sha256': snapshot['training_sha256'],
+            'training_rows': snapshot['training_rows'],
+        }
 
     def calibrated(self, local, cutoff):
         if local.get('frozen'):
-            return local['scores'][0]['probability'] if local.get('calibrated') and local['scores'] else None
+            return (
+                local['scores'][0]['probability']
+                if local.get('calibrated') and local['scores']
+                else None
+            )
         policy = self.policy
-        if (policy.get('version', VERSION) != VERSION or
-                policy.get('training_sha256') != local['training_sha256'] or
-                policy.get('taxonomy_sha256') != self.taxonomy_sha256 or
-                not policy.get('calibration_available_at') or
-                datetime.fromisoformat(policy['calibration_available_at']) > cutoff):
+        if (
+            policy.get('version', VERSION) != VERSION
+            or policy.get('training_sha256') != local['training_sha256']
+            or policy.get('taxonomy_sha256') != self.taxonomy_sha256
+            or not policy.get('calibration_available_at')
+            or datetime.fromisoformat(policy['calibration_available_at']) > cutoff
+        ):
             return None
         raw = local['scores'][0]['probability']
         for bucket in policy.get('bins', []):
@@ -114,8 +144,12 @@ class HybridClassifier:
         ticket = clean(ticket)
         local = self.local(ticket, cutoff)
         top = local['scores'][0] if local['scores'] else None
-        sources = [h for h in hits if (h['source_type'] == 'ticket' or h.get('reviewed'))
-                   and valid_label(h['category'], h['subcategory'])]
+        sources = [
+            h
+            for h in hits
+            if (h['source_type'] == 'ticket' or h.get('reviewed'))
+            and valid_label(h['category'], h['subcategory'])
+        ]
         sources.sort(key=lambda h: (-h['score'], h['id']))
         label = (top['category'], top['subcategory']) if top else ('unknown', 'unknown')
         # Preserve a useful evidence-based suggestion when the local model lacks vocabulary/history.
@@ -125,44 +159,93 @@ class HybridClassifier:
         supported = bool(sources) and (sources[0]['category'], sources[0]['subcategory']) == label
         calibrated = self.calibrated(local, cutoff) if top else None
         threshold = self.policy.get('threshold')
-        confident = local.get('automatic_accepted', False) if local.get('frozen') else (calibrated is not None and threshold is not None and top['probability'] >= threshold)
+        confident = (
+            local.get('automatic_accepted', False)
+            if local.get('frozen')
+            else (
+                calibrated is not None and threshold is not None and top['probability'] >= threshold
+            )
+        )
         accepted = confident if local.get('frozen') else confident and supported
-        reason = 'supported_local' if confident and supported else (
-            'evidence_disagreement' if top and sources and not supported else
-            'no_supporting_evidence' if not supported else 'uncalibrated_or_uncertain')
-        result = dict(category=label[0], subcategory=label[1],
-                      confidence=calibrated if calibrated is not None else (top['probability'] if top else None),
-                      confidence_kind=('grouped calibrated probability (synthetic)' if local.get('frozen') else 'validation-bin estimate (synthetic)') if calibrated is not None else
-                          ('uncalibrated local probability' if top else 'not available'),
-                      raw_local_probability=top['probability'] if top else None,
-                      route='local' if top else 'retrieval', routing_reason=reason,
-                      requires_review=not accepted, automatic_accepted=bool(accepted),
-                      resolution_evidence_confidence='unverified' if supported else 'unavailable',
-                      evidence_strength='supported' if supported else 'limited',
-                      evidence_ids=evidence_ids, ticket_excerpt='', missing_information=[],
-                      basis='Historical text classifier with retrieved evidence; priority uses impact and urgency.',
-                      model=local.get('model_name', 'multinomial-naive-bayes') if top else None, usage=None,
-                      policy_version=VERSION, taxonomy_version=self.taxonomy['version'],
-                      training_sha256=local['training_sha256'], training_rows=local['training_rows'],
-                      calibration_sha256=(digest(self.frozen.metadata['acceptance_policy']) if self.frozen else digest(self.policy)) if calibrated is not None else None)
+        reason = (
+            'supported_local'
+            if confident and supported
+            else (
+                'evidence_disagreement'
+                if top and sources and not supported
+                else 'no_supporting_evidence'
+                if not supported
+                else 'uncalibrated_or_uncertain'
+            )
+        )
+        result = dict(
+            category=label[0],
+            subcategory=label[1],
+            confidence=calibrated
+            if calibrated is not None
+            else (top['probability'] if top else None),
+            confidence_kind=(
+                'grouped calibrated probability (synthetic)'
+                if local.get('frozen')
+                else 'validation-bin estimate (synthetic)'
+            )
+            if calibrated is not None
+            else ('uncalibrated local probability' if top else 'not available'),
+            raw_local_probability=top['probability'] if top else None,
+            route='local' if top else 'retrieval',
+            routing_reason=reason,
+            requires_review=not accepted,
+            automatic_accepted=bool(accepted),
+            resolution_evidence_confidence='unverified' if supported else 'unavailable',
+            evidence_strength='supported' if supported else 'limited',
+            evidence_ids=evidence_ids,
+            ticket_excerpt='',
+            missing_information=[],
+            basis='Historical text classifier with retrieved evidence; priority uses impact and urgency.',
+            model=local.get('model_name', 'multinomial-naive-bayes') if top else None,
+            usage=None,
+            policy_version=VERSION,
+            taxonomy_version=self.taxonomy['version'],
+            training_sha256=local['training_sha256'],
+            training_rows=local['training_rows'],
+            calibration_sha256=(
+                digest(self.frozen.metadata['acceptance_policy'])
+                if self.frozen
+                else digest(self.policy)
+            )
+            if calibrated is not None
+            else None,
+        )
         result['mode'] = self.mode
         if not result['requires_review'] and self.mode != 'openai':
             return result
-        if self.mode == 'local' or provider is None or not getattr(provider, 'classification_enabled', hasattr(provider, 'classify')):
+        if (
+            self.mode == 'local'
+            or provider is None
+            or not getattr(provider, 'classification_enabled', hasattr(provider, 'classify'))
+        ):
             result['routing_reason'] += ':openai_disabled'
             return result
         result['requires_review'] = True
         result['automatic_accepted'] = False
         raw = None
         try:
-            raw = provider.classify(ticket, sources[:5], self.taxonomy, self.store.reserve_classification_tokens)
-            decision = ModelDecision.model_validate({k: v for k, v in raw.items() if k not in ('model', 'usage')})
+            raw = provider.classify(
+                ticket, sources[:5], self.taxonomy, self.store.reserve_classification_tokens
+            )
+            decision = ModelDecision.model_validate(
+                {k: v for k, v in raw.items() if k not in ('model', 'usage')}
+            )
             unknown = (decision.category, decision.subcategory) == ('unknown', 'unknown')
             if not unknown and not valid_label(decision.category, decision.subcategory):
                 raise ValueError('Invalid taxonomy pair')
             by_id = {h['id']: h for h in sources[:5]}
-            if any(ref not in by_id or (by_id[ref]['category'], by_id[ref]['subcategory']) !=
-                   (decision.category, decision.subcategory) for ref in decision.evidence_ids):
+            if any(
+                ref not in by_id
+                or (by_id[ref]['category'], by_id[ref]['subcategory'])
+                != (decision.category, decision.subcategory)
+                for ref in decision.evidence_ids
+            ):
                 raise ValueError('Invalid evidence reference')
             text = ticket.get('title', '') + ' ' + ticket['description']
             if decision.ticket_excerpt and decision.ticket_excerpt not in text:
@@ -171,13 +254,24 @@ class HybridClassifier:
                 raise ValueError('Classification requires cited input or evidence')
             if unknown and not decision.needs_clarification:
                 raise ValueError('Unknown classification requires clarification')
-            result.update(category=decision.category, subcategory=decision.subcategory,
-                          confidence=decision.confidence, confidence_kind='uncalibrated model self-report',
-                          route='openai', model=raw['model'], usage=raw.get('usage'),
-                          routing_reason=reason, requires_review=True, automatic_accepted=False,
-                          evidence_ids=decision.evidence_ids, ticket_excerpt=decision.ticket_excerpt,
-                          evidence_strength='limited', missing_information=decision.missing_information,
-                          basis=decision.explanation, calibration_sha256=None)
+            result.update(
+                category=decision.category,
+                subcategory=decision.subcategory,
+                confidence=decision.confidence,
+                confidence_kind='uncalibrated model self-report',
+                route='openai',
+                model=raw['model'],
+                usage=raw.get('usage'),
+                routing_reason=reason,
+                requires_review=True,
+                automatic_accepted=False,
+                evidence_ids=decision.evidence_ids,
+                ticket_excerpt=decision.ticket_excerpt,
+                evidence_strength='limited',
+                missing_information=decision.missing_information,
+                basis=decision.explanation,
+                calibration_sha256=None,
+            )
             if decision.needs_clarification:
                 result['routing_reason'] = 'needs_clarification'
             # An uncalibrated model cannot promote itself to accepted status.
