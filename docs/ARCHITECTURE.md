@@ -125,7 +125,20 @@ All ticket/analysis/event endpoints require `Authorization: Bearer ...`. Mutatio
 | Medium | P2 | P3 | P4 |
 | Low | P3 | P4 | P4 |
 
-Unknown inputs leave priority null and request clarification. The model cannot override the matrix.
+Ticket creation requires only title and description. An expandable optional section holds business
+context, application/version/environment, support group, and handling cohort. Users do not choose
+priority, impact, or urgency during creation. Business context can describe affected users, blocked
+work, workarounds, and deadlines.
+
+The existing structured AI classification request also extracts suggested impact and urgency from
+current incident facts, with exact ticket excerpts. Retrieved evidence helps interpret the service;
+another incident's severity is not copied. The server validates excerpts and applies the matrix above.
+The analysis records the suggested levels, excerpts, provenance, and human-review requirement.
+Confirmed impact/urgency in the later context form take precedence. Missing facts, an unavailable
+provider, or an exhausted classification budget leave priority null and request clarification. No
+separate priority API call is made. Model interpretations remain uncalibrated suggestions requiring
+analyst review; excerpt matching establishes provenance, not semantic correctness. Old analysis
+snapshots remain unchanged when context is updated.
 
 MTTR is the mean of latest verified resolution minus original ticket creation for completed tickets in the selected simulated/observed cohort. Reopened/open tickets are excluded; total and resolved counts remain visible. The comparison is `(manual MTTR - assisted MTTR) / manual MTTR × 100` and remains null without both cohorts or a nonzero manual baseline. Feedback never sets resolution time. Descriptive simulated differences are not evidence of real productivity savings.
 

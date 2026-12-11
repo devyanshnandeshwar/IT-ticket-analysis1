@@ -119,9 +119,9 @@ def create_app(store=None, clock=None, provider=None):
             ticket = owned('tickets', ticket_id, sid)
             if ticket['resolved_at']:
                 raise HTTPException(409, 'Reopen the ticket before changing context')
-            ticket.update(clean(body.model_dump()))
+            ticket.update(clean(body.model_dump(exclude_unset=True)))
             return store.save('tickets', ticket)
-        return write(sid, key, f'context:{ticket_id}', body.model_dump(), action)
+        return write(sid, key, f'context:{ticket_id}', body.model_dump(exclude_unset=True), action)
 
     @app.post('/api/v1/tickets/{ticket_id}/analyses', status_code=201)
     def analyze(ticket_id: str, body: AnalyzeInput, sid: Session, key: Key):

@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .baseline import TextBaseline
 from .features import intake_text
 from .privacy import clean
+from .priority import PrioritySignals
 from .taxonomy import (
     DATA as DATA,
     digest as digest,
@@ -31,6 +32,7 @@ class ModelDecision(BaseModel):
     needs_clarification: bool
     missing_information: list[str] = Field(max_length=3)
     explanation: str = Field(max_length=500)
+    priority_signals: PrioritySignals | None = None
 
 
 class BudgetExceeded(Exception):
@@ -201,7 +203,7 @@ class HybridClassifier:
             evidence_ids=evidence_ids,
             ticket_excerpt='',
             missing_information=[],
-            basis='Historical text classifier with retrieved evidence; priority uses impact and urgency.',
+            basis='Historical text classifier with retrieved evidence.',
             model=local.get('model_name', 'multinomial-naive-bayes') if top else None,
             usage=None,
             policy_version=VERSION,
@@ -217,7 +219,10 @@ class HybridClassifier:
             else None,
         )
         result['mode'] = self.mode
-        if not result['requires_review'] and self.mode != 'openai':
+        if (
+            not result['requires_review'] and self.mode != 'openai'
+            and ticket.get('impact') and ticket.get('urgency')
+        ):
             return result
         if (
             self.mode == 'local'
@@ -247,7 +252,9 @@ class HybridClassifier:
                 for ref in decision.evidence_ids
             ):
                 raise ValueError('Invalid evidence reference')
-            text = ticket.get('title', '') + ' ' + ticket['description']
+            text = ' '.join(
+                ticket.get(k, '') or '' for k in ('title', 'description', 'business_context')
+            )
             if decision.ticket_excerpt and decision.ticket_excerpt not in text:
                 raise ValueError('Excerpt not found in ticket')
             if not unknown and not decision.evidence_ids and not decision.ticket_excerpt:
@@ -271,6 +278,9 @@ class HybridClassifier:
                 missing_information=decision.missing_information,
                 basis=decision.explanation,
                 calibration_sha256=None,
+                priority_signals=(
+                    decision.priority_signals.model_dump() if decision.priority_signals else None
+                ),
             )
             if decision.needs_clarification:
                 result['routing_reason'] = 'needs_clarification'

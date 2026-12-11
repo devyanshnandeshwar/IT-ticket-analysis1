@@ -11,6 +11,7 @@ class Input(BaseModel):
 class TicketInput(Input):
     title: str = Field(min_length=3, max_length=200)
     description: str = Field(min_length=3, max_length=8000)
+    business_context: str = Field(default='', max_length=2000)
     application: str = Field(default='', max_length=100)
     application_version: str = Field(default='', max_length=50)
     environment: str = Field(default='', max_length=100)
@@ -42,6 +43,7 @@ class AnalyzeInput(Input):
 
 
 class ContextInput(Input):
+    business_context: str = Field(default='', max_length=2000)
     application: str = Field(default='', max_length=100)
     application_version: str = Field(default='', max_length=50)
     environment: str = Field(default='', max_length=100)

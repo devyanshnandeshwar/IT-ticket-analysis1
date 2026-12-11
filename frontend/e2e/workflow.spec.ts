@@ -12,11 +12,14 @@ async function createTicket(page: Page, mode = "assisted", clue = false) {
         ? "Private sites are unreachable. The profile still lists the previous gateway. VPN-201."
         : "Private sites are unreachable. VPN-201. The cause is not confirmed.",
     );
-  await page.getByLabel("Application", { exact: true }).fill("Corporate Workspace");
+  await page
+    .getByText("Additional details (optional)", { exact: true })
+    .click();
+  await page
+    .getByLabel("Application", { exact: true })
+    .fill("Corporate Workspace");
   await page.getByLabel("Application version", { exact: true }).fill("5.2");
   await page.getByLabel("Environment", { exact: true }).selectOption("prod");
-  await page.getByLabel("Business impact").selectOption("high");
-  await page.getByLabel("Urgency", { exact: true }).selectOption("medium");
   await page.getByLabel("Handling cohort").selectOption(mode);
   await page
     .getByRole("button", { name: "Create ticket", exact: true })
@@ -217,4 +220,70 @@ test("classification review preserves the prediction and persists an analyst cor
     path: "test-results/classification-review-mobile.png",
     fullPage: true,
   });
+});
+
+test("minimal intake needs no severity input and context can confirm priority later", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start demo session" }).click();
+  await page.getByRole("button", { name: "New ticket", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Required details" }),
+  ).toBeVisible();
+  await expect(page.locator("input[required], textarea[required]")).toHaveCount(
+    2,
+  );
+  await expect(
+    page.locator('[name="priority"], [name="impact"], [name="urgency"]'),
+  ).toHaveCount(0);
+  await expect(
+    page.getByLabel("Application", { exact: true }),
+  ).not.toBeVisible();
+  await page
+    .getByLabel("Ticket title", { exact: true })
+    .fill("VPN triage intake");
+  await page
+    .getByLabel("Description and symptoms")
+    .fill("VPN connection fails with error 809.");
+  const created = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" && request.url().endsWith("/api/v1/tickets"),
+  );
+  await page
+    .getByRole("button", { name: "Create ticket", exact: true })
+    .click();
+  const payload = (await created).postDataJSON();
+  expect(payload).not.toHaveProperty("impact");
+  expect(payload).not.toHaveProperty("urgency");
+  expect(payload).not.toHaveProperty("priority");
+  await page
+    .getByRole("button", { name: "Analyze ticket", exact: true })
+    .click();
+  await expect(
+    page.getByText("Needs more information", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "Who is affected, how many people, and which business activity is blocked?",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await page.getByText("Update incident context", { exact: true }).click();
+  await page
+    .getByLabel("Business context for triage")
+    .fill("One analyst is affected and can use a workaround until tomorrow.");
+  await page.getByLabel("Confirmed impact").selectOption("low");
+  await page.getByLabel("Confirmed urgency").selectOption("medium");
+  await page.getByRole("button", { name: "Save context", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Analyze ticket", exact: true })
+    .click();
+  await expect(page.getByText("P4", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(
+      "P4 from low impact and medium urgency. Uses confirmed incident context.",
+      { exact: true },
+    ),
+  ).toBeVisible();
 });

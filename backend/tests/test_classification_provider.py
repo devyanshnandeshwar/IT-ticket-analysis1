@@ -23,7 +23,7 @@ def configured(monkeypatch, handler):
 def decision_response(status='completed'):
     decision = dict(category='Network', subcategory='VPN', confidence=0.8, evidence_ids=[],
                     ticket_excerpt='VPN connection', needs_clarification=False, missing_information=[],
-                    explanation='The ticket describes a VPN connection failure.')
+                    explanation='The ticket describes a VPN connection failure.', priority_signals=None)
     return dict(id='resp_test', object='response', created_at=1, status=status, model='test-classifier',
                 output=[{'id': 'msg_test', 'type': 'message', 'role': 'assistant', 'status': 'completed',
                          'content': [{'type': 'output_text', 'text': json.dumps(decision), 'annotations': []}]}],
@@ -38,13 +38,17 @@ def test_structured_request_is_bounded_and_usage_is_recorded(monkeypatch):
         return httpx.Response(200, json=decision_response())
     provider = configured(monkeypatch, handler)
     store = MemoryStore(sources=[])
-    result = provider.classify({'description': 'VPN connection failed', 'root_cause_id': 'gold-secret'}, [], load_taxonomy(), store.reserve_classification_tokens)
+    result = provider.classify({'description': 'VPN connection failed', 'business_context': 'A team is blocked.', 'root_cause_id': 'gold-secret'}, [], load_taxonomy(), store.reserve_classification_tokens)
     payload = requests[0]
     assert payload['max_output_tokens'] == 800
     assert payload['store'] is False
     assert payload['text']['format']['strict'] is True
     assert 'gold-secret' not in json.dumps(payload)
     assert payload['text']['format']['schema']['properties']['category']['enum']
+    schema = payload['text']['format']['schema']
+    assert set(schema['required']) == set(schema['properties'])
+    assert schema['$defs']['PrioritySignals']['required'] == ['impact', 'urgency']
+    assert json.loads(payload['input'][1]['content'])['ticket']['business_context'] == 'A team is blocked.'
     assert result['usage']['input_tokens'] == 100
     assert result['usage']['reserved_tokens'] > 160
     assert len(requests) == 1
