@@ -133,6 +133,35 @@ def test_health_fails_when_no_evidence_is_available():
     assert c.get('/health').status_code==503
 
 
+def test_classification_reviews_preserve_internal_ids_and_redact_notes(monkeypatch):
+    from uuid import UUID
+
+    from backend.ticket_api import main
+
+    identifiers = iter(UUID(f'12345678-1234-4234-8234-{n:012d}') for n in range(3))
+    monkeypatch.setattr(main, 'uuid4', lambda: next(identifiers))
+    client, store, _ = app_client()
+    ticket = create_ticket(client).json()
+    analysis = client.post(f"/api/v1/tickets/{ticket['id']}/analyses", json={},
+                           headers={'Idempotency-Key': 'analysis-review-ids'}).json()
+    url = f"/api/v1/analyses/{analysis['id']}/classification-reviews"
+    response = client.post(url, json={
+        'decision': 'corrected', 'category': 'Endpoint', 'subcategory': 'Printing',
+        'note': 'Confirmed with analyst@example.com',
+    }, headers={'Idempotency-Key': 'review-internal-ids'})
+    assert response.status_code == 201, response.text
+    review = response.json()
+    assert review['id'] == '12345678-1234-4234-8234-000000000002'
+    assert review['analysis_id'] == analysis['id']
+    assert review['ticket_id'] == ticket['id']
+    assert review['session_id'] == analysis['session_id']
+    assert review['comment'] == 'Confirmed with [EMAIL]'
+    assert store.get('feedback', review['id']) == review
+    assert client.get(url).json()['items'] == [review]
+    audit = client.get(f"/api/v1/analyses/{analysis['id']}/audit").json()
+    assert audit['feedback'] == [review]
+
+
 def test_classification_reviews_preserve_predictions_and_validate_taxonomy():
     c, _, _ = app_client()
     t = create_ticket(c).json()

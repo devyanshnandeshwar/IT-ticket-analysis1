@@ -204,11 +204,11 @@ def create_app(store=None, clock=None, provider=None):
                 confirmed = {'category': body.category, 'subcategory': body.subcategory}
             elif body.category or body.subcategory:
                 raise HTTPException(422, 'An information request must not confirm a label')
-            return store.save('feedback', clean({'id': str(uuid4()), 'session_id': sid,
+            return store.save('feedback', {'id': str(uuid4()), 'session_id': sid,
                 'analysis_id': analysis_id, 'ticket_id': run['ticket_id'], 'created_at': clock().isoformat(),
                 'target_type': 'classification', 'target_id': 'classification', 'decision': body.decision,
                 'predicted_classification': predicted, 'confirmed_classification': confirmed,
-                'comment': body.note, 'verdict': {'confirmed': 'useful', 'corrected': 'incorrect', 'needs_information': 'unresolved'}[body.decision]}))
+                'comment': clean(body.note), 'verdict': {'confirmed': 'useful', 'corrected': 'incorrect', 'needs_information': 'unresolved'}[body.decision]})
         return write(sid, key, f'classification-review:{analysis_id}', body.model_dump(), action)
 
     @app.get('/api/v1/analyses/{analysis_id}/audit')
