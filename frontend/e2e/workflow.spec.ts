@@ -153,7 +153,7 @@ test("classification review preserves the prediction and persists an analyst cor
     page.getByRole("heading", { name: "Review classification", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("validation-bin estimate (synthetic)", { exact: true }),
+    page.getByText("uncalibrated local probability", { exact: true }),
   ).toBeVisible();
   await page
     .getByLabel("Classification decision", { exact: true })
@@ -181,6 +181,11 @@ test("classification review preserves the prediction and persists an analyst cor
   await page.getByRole("button", { name: "Export audit" }).click();
   const audit = await (await auditPromise).json();
   expect(audit.analysis.classification.subcategory).toBe("VPN");
+  expect(audit.analysis.classification.confidence_kind).toBe(
+    "uncalibrated local probability",
+  );
+  expect(audit.analysis.classification.requires_review).toBe(true);
+  expect(audit.analysis.classification.automatic_accepted).toBe(false);
   expect(
     audit.feedback.find(
       (f: { decision?: string }) => f.decision === "corrected",
