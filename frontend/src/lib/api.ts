@@ -2,6 +2,7 @@ export type Ticket = {
   id: string;
   title: string;
   description: string;
+  business_context?: string;
   application: string;
   application_version: string;
   impact: string | null;
@@ -56,6 +57,17 @@ export type Analysis = {
     category: string;
     subcategory: string;
     priority: string | null;
+    priority_assessment?: {
+      priority: string | null;
+      impact: string | null;
+      urgency: string | null;
+      status: "suggested" | "confirmed_context" | "needs_information";
+      requires_review: boolean;
+      sources: { impact: string | null; urgency: string | null };
+      excerpts: { impact: string | null; urgency: string | null };
+      basis: string;
+      missing_information: string[];
+    };
     confidence: number | null;
     confidence_kind: string;
     evidence_strength: string;

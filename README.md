@@ -21,7 +21,7 @@ Relay brings ticket intake, historical search, classification, diagnostic questi
 
 ### How it works
 
-1. **Create a ticket:** enter the symptom, application, environment, impact, and urgency. Choose an assisted or manual workflow.
+1. **Create a ticket:** enter a title and description. Expand optional details to add the application, environment, business context, or choose a manual workflow. AI analysis suggests priority from the incident facts; users do not choose severity during creation.
 2. **Find evidence:** search knowledge articles and historical incidents available when the ticket was created. Manual tickets can search without model analysis.
 3. **Review the analysis:** a local classifier suggests a category and subcategory. Uncertain cases can use an optional, budgeted OpenAI call. The analyst sees evidence, confidence type, diagnostic questions, and warnings.
 4. **Record the decision:** confirm or correct the classification, rate matches and paths, then separately verify resolution or reopen the ticket. Export the session audit when needed.

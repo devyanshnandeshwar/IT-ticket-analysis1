@@ -3,16 +3,10 @@ from datetime import datetime
 
 from .storage import tokens
 from .classification import HybridClassifier
+from .priority import assess_priority, priority as priority
 
 
-POLICY_VERSION = 'supplied-dataset-hybrid-v2'
-
-
-def priority(impact, urgency):
-    if not impact or not urgency:
-        return None
-    matrix = {'high': ['P1', 'P2', 'P3'], 'medium': ['P2', 'P3', 'P4'], 'low': ['P3', 'P4', 'P4']}
-    return matrix[impact][['high', 'medium', 'low'].index(urgency)]
+POLICY_VERSION = 'supplied-dataset-hybrid-v3-priority'
 
 
 def diagnostic_confirmed(source, ticket, query):
@@ -100,12 +94,14 @@ class Analyzer:
                 warnings.append(f"{source['id']} records temporary relief, not a durable resolution.")
         classification = self.classifier.classify(ticket, hits, cutoff, self.provider)
         classification['resolution_evidence_confidence'] = 'diagnostically_supported' if eligible else 'unavailable'
-        classification['priority'] = priority(ticket.get('impact'), ticket.get('urgency'))
+        assessment = assess_priority(ticket, classification.pop('priority_signals', None))
+        classification['priority'] = assessment['priority']
+        classification['priority_assessment'] = assessment
         questions.extend(classification['missing_information'])
         fallback = [{'source_id': h['id'], 'step_indexes': list(range(len(h['steps'])))} for h in eligible[:2]]
         proposals = fallback
         provider_name, model = 'extractive', None
-        model_confidence, insufficient, unavailable = None, not bool(eligible), False
+        insufficient, unavailable = not bool(eligible), False
         if self.provider and hasattr(self.provider, 'generate') and getattr(self.provider, 'enable_resolution_generation', True):
             try:
                 result, provider_name, model = self.provider.generate(ticket, eligible)
@@ -115,7 +111,6 @@ class Analyzer:
                 proposals = result['recommendations']
                 score = result.get('confidence')
                 if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 1:
-                    model_confidence = score
                     insufficient = insufficient or score < 0.6
             except Exception:
                 provider_name, unavailable, proposals = 'extractive (provider unavailable)', True, fallback
@@ -144,8 +139,7 @@ class Analyzer:
             questions.append('Which environment is affected?')
         if not ticket.get('application'):
             questions.append('Which application or service is affected?')
-        if not ticket.get('impact') or not ticket.get('urgency'):
-            questions.append('Confirm business impact and urgency before assigning priority.')
+        questions.extend(assessment['missing_information'])
         if not paths:
             questions.append('Provide the exact symptom, error code, and steps already attempted; route to the support owner if unresolved.')
         return {'classification': classification,

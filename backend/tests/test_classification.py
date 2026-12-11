@@ -82,14 +82,20 @@ def test_calibrated_supported_local_result_skips_provider_but_conflict_does_not(
                          threshold=0, bins=[{'lower': 0, 'upper': 1.01, 'count': 50, 'correct': 50}])
     provider = Provider()
     hits = [source(id='T-1', source_type='ticket', score=1)]
-    result = engine.classify({'description': 'VPN gateway profile'}, hits, NOW, provider)
+    ticket = {'description': 'VPN gateway profile', 'impact': 'low', 'urgency': 'low'}
+    result = engine.classify(ticket, hits, NOW, provider)
     assert result['route'] == 'local'
     assert result['requires_review'] is False
     assert result['confidence_kind'] == 'validation-bin estimate (synthetic)'
     assert provider.calls == 0
     hits[0].update(category='Endpoint', subcategory='Printing')
-    assert engine.classify({'description': 'VPN gateway profile'}, hits, NOW, provider)['route'] == 'openai'
+    assert engine.classify(ticket, hits, NOW, provider)['route'] == 'openai'
     assert provider.calls == 1
+    hits[0].update(category='Network', subcategory='VPN')
+    # Even an accepted category still needs the model when severity facts are not confirmed.
+    result = engine.classify({'description': 'VPN gateway profile'}, hits, NOW, provider)
+    assert provider.calls == 2
+    assert result['requires_review'] is True
 
 
 def test_future_training_and_calibration_are_not_available_to_earlier_ticket():

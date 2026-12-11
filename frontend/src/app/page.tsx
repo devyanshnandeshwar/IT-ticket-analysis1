@@ -177,11 +177,7 @@ export default function Home() {
     const data = new FormData(event.currentTarget);
     await run(async () => {
       const payload = Object.fromEntries(data.entries());
-      const result = await api<Ticket>("/api/v1/tickets", token, {
-        ...payload,
-        impact: payload.impact || null,
-        urgency: payload.urgency || null,
-      });
+      const result = await api<Ticket>("/api/v1/tickets", token, payload);
       await refresh(token!, result.id);
       setAnalysis(null);
       setRuns([]);
@@ -542,6 +538,12 @@ export default function Home() {
                     credentials.
                   </p>
                   <div className="space-y-5">
+                    <div>
+                      <h3 className="font-semibold">Required details</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Only the title and description are required.
+                      </p>
+                    </div>
                     <Field id="title" label="Ticket title">
                       <Input
                         id="title"
@@ -556,91 +558,91 @@ export default function Home() {
                       <Textarea
                         id="description"
                         name="description"
-                        placeholder="What happened? Include the exact error and steps already attempted."
+                        placeholder="What happened? Include the exact error, who is affected, and steps already attempted."
                         minLength={3}
                         maxLength={8000}
                         required
                       />
                     </Field>
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      <Field id="application" label="Application">
-                        <Input
-                          id="application"
-                          name="application"
-                          list="applications"
-                          placeholder="e.g. Corporate Workspace"
-                          maxLength={100}
-                        />
-                        <datalist id="applications">
-                          {applications.map((v) => (
-                            <option key={v}>{v}</option>
-                          ))}
-                        </datalist>
-                      </Field>
-                      <Field
-                        id="application_version"
-                        label="Application version"
-                      >
-                        <Input
-                          id="application_version"
-                          name="application_version"
-                          placeholder="e.g. 5.2"
-                          maxLength={50}
-                        />
-                      </Field>
-                      <Field id="environment" label="Environment">
-                        <select
-                          id="environment"
-                          name="environment"
-                          defaultValue=""
-                        >
-                          <option value="">Unknown</option>
-                          {["prod", "uat", "dev"].map((v) => (
-                            <option key={v}>{v}</option>
-                          ))}
-                        </select>
-                      </Field>
-                      <Field id="assignment_group" label="Support group">
-                        <Input
-                          id="assignment_group"
-                          name="assignment_group"
-                          placeholder="e.g. Network"
-                          maxLength={100}
-                        />
-                      </Field>
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      {["impact", "urgency"].map((field) => (
-                        <Field
-                          key={field}
-                          id={field}
-                          label={
-                            field === "impact" ? "Business impact" : "Urgency"
-                          }
-                        >
-                          <select id={field} name={field} defaultValue="">
-                            <option value="">Needs confirmation</option>
-                            {["high", "medium", "low"].map((v) => (
-                              <option key={v}>{v}</option>
-                            ))}
-                          </select>
+                    <details className="rounded-lg border p-4">
+                      <summary className="cursor-pointer font-medium">
+                        Additional details (optional)
+                      </summary>
+                      <div className="mt-4 space-y-5">
+                        <Field id="business_context" label="Business context">
+                          <Textarea
+                            id="business_context"
+                            name="business_context"
+                            placeholder="Who and how many people are affected? Is work blocked? Include any workaround or business deadline."
+                            maxLength={2000}
+                          />
                         </Field>
-                      ))}
-                      <Field id="handling_mode" label="Handling cohort">
-                        <select
-                          id="handling_mode"
-                          name="handling_mode"
-                          defaultValue="assisted"
-                        >
-                          <option value="assisted">AI assisted</option>
-                          <option value="manual">Manual baseline</option>
-                        </select>
-                      </Field>
-                    </div>
+                        <div className="grid gap-4 sm:grid-cols-3">
+                          <Field id="application" label="Application">
+                            <Input
+                              id="application"
+                              name="application"
+                              list="applications"
+                              placeholder="e.g. Corporate Workspace"
+                              maxLength={100}
+                            />
+                            <datalist id="applications">
+                              {applications.map((v) => (
+                                <option key={v}>{v}</option>
+                              ))}
+                            </datalist>
+                          </Field>
+                          <Field
+                            id="application_version"
+                            label="Application version"
+                          >
+                            <Input
+                              id="application_version"
+                              name="application_version"
+                              placeholder="e.g. 5.2"
+                              maxLength={50}
+                            />
+                          </Field>
+                          <Field id="environment" label="Environment">
+                            <select
+                              id="environment"
+                              name="environment"
+                              defaultValue=""
+                            >
+                              <option value="">Unknown</option>
+                              {["prod", "uat", "dev"].map((v) => (
+                                <option key={v}>{v}</option>
+                              ))}
+                            </select>
+                          </Field>
+                          <Field id="assignment_group" label="Support group">
+                            <Input
+                              id="assignment_group"
+                              name="assignment_group"
+                              placeholder="e.g. Network"
+                              maxLength={100}
+                            />
+                          </Field>
+                        </div>
+                        <div className="grid gap-4 sm:grid-cols-3">
+                          <Field id="handling_mode" label="Handling cohort">
+                            <select
+                              id="handling_mode"
+                              name="handling_mode"
+                              defaultValue="assisted"
+                            >
+                              <option value="assisted">AI assisted</option>
+                              <option value="manual">Manual baseline</option>
+                            </select>
+                          </Field>
+                        </div>
+                      </div>
+                    </details>
                     <p className="text-xs leading-5 text-muted-foreground">
-                      Manual tickets can use knowledge search, but cannot run AI
-                      analysis. Priority remains unassigned until impact and
-                      urgency are provided.
+                      AI analysis suggests priority from the incident details
+                      and asks follow-up questions when more context is needed.
+                      You do not need to choose a priority. Manual tickets use
+                      knowledge search without AI analysis.
                     </p>
                   </div>
                   <div className="mt-7 flex justify-end gap-3 border-t pt-5">
@@ -766,6 +768,14 @@ export default function Home() {
                         <p className="mt-4 whitespace-pre-wrap leading-6 text-muted-foreground">
                           {selected.description}
                         </p>
+                        {selected.business_context && (
+                          <div className="mt-4">
+                            <p className="eyebrow">Business context</p>
+                            <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
+                              {selected.business_context}
+                            </p>
+                          </div>
+                        )}
                         <div className="mt-5 grid gap-3 border-t pt-4 text-xs sm:grid-cols-3">
                           <div>
                             <span className="text-muted-foreground">
@@ -820,6 +830,8 @@ export default function Home() {
                                     "application_version",
                                   ),
                                   environment: data.get("environment"),
+                                  business_context:
+                                    data.get("business_context"),
                                   impact: data.get("impact") || null,
                                   urgency: data.get("urgency") || null,
                                 },
@@ -833,6 +845,18 @@ export default function Home() {
                             });
                           }}
                         >
+                          <Field
+                            id="context-business"
+                            label="Business context for triage"
+                          >
+                            <Textarea
+                              id="context-business"
+                              name="business_context"
+                              defaultValue={selected.business_context || ""}
+                              placeholder="Who is affected, what is blocked, and is there a workaround or deadline?"
+                              maxLength={2000}
+                            />
+                          </Field>
                           <div className="grid gap-3 sm:grid-cols-2">
                             <Field
                               id="context-app"
@@ -969,14 +993,41 @@ export default function Home() {
                                 </p>
                               </div>
                               <div>
-                                <p className="eyebrow">Priority</p>
+                                <p className="eyebrow">Suggested priority</p>
                                 <p className="mt-2 font-semibold">
                                   {analysis.classification.priority ||
-                                    "Needs confirmation"}
+                                    "Needs more information"}
                                 </p>
                                 <p className="mt-1 text-xs text-muted-foreground">
-                                  Impact × urgency policy
+                                  {analysis.classification.priority_assessment
+                                    ?.basis || "Impact × urgency policy"}
                                 </p>
+                                {analysis.classification
+                                  .priority_assessment && (
+                                  <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+                                    {(["impact", "urgency"] as const).map(
+                                      (field) => {
+                                        const assessment =
+                                          analysis.classification
+                                            .priority_assessment!;
+                                        return (
+                                          <p key={field}>
+                                            {field === "impact"
+                                              ? "Impact"
+                                              : "Urgency"}
+                                            : {assessment[field] || "unknown"}
+                                            {assessment.excerpts[field] && (
+                                              <>
+                                                {" "}
+                                                — “{assessment.excerpts[field]}”
+                                              </>
+                                            )}
+                                          </p>
+                                        );
+                                      },
+                                    )}
+                                  </div>
+                                )}
                               </div>
                               <div>
                                 <p className="eyebrow">Confidence</p>
