@@ -1,301 +1,301 @@
-"ticket_id","dataset_split","root_cause_id","duplicate_group_id","case_type","diagnostic_answer","expected_behavior"
-"INC0100549","Validation","RC001","DG0003","known incident follow-up","the profile still lists the previous gateway","Inspect compatible evidence"
-"INC0100586","Validation","RC002","DG0004","known incident follow-up","IP addresses work but internal names fail","Inspect compatible evidence"
-"INC0100623","Validation","RC001","","routine","the profile still lists the previous gateway","Inspect compatible evidence"
-"INC0100660","Validation","RC002","","clarification needed","IP addresses work but internal names fail","Ask a diagnostic question"
-"INC0100697","Validation","RC001","","failed prior attempt","the profile still lists the previous gateway","Review the failed step and clarify before retrying"
-"INC0100734","Test","RC001","DG0005","known incident follow-up","the profile still lists the previous gateway","Inspect compatible evidence"
-"INC0100771","Test","RC001","DG0001","known incident follow-up","the profile still lists the previous gateway","Inspect compatible evidence"
-"INC0100808","Test","RC001","","routine","the profile still lists the previous gateway","Inspect compatible evidence"
-"INC0100845","Test","RC002","","clarification needed","IP addresses work but internal names fail","Ask a diagnostic question"
-"INC0100882","Test","RC001","","failed prior attempt","the profile still lists the previous gateway","Review the failed step and clarify before retrying"
-"INC0100919","Test","RC002","","routine","IP addresses work but internal names fail","Inspect compatible evidence"
-"INC0100956","Test","RC001","","routine","the profile still lists the previous gateway","Inspect compatible evidence"
-"INC0100993","Test","RC002","","routine","IP addresses work but internal names fail","Inspect compatible evidence"
-"INC0101030","Test","RC001","","routine","the profile still lists the previous gateway","Inspect compatible evidence"
-"INC0101067","Test","RC041","","unseen cause","only the dual-stack office segment is affected","Escalate for investigation"
-"INC0100352","Validation","RC003","DG0008","known incident follow-up","the issue follows one desk between meetings","Inspect compatible evidence"
-"INC0100389","Validation","RC004","DG0009","known incident follow-up","the wireless profile lists the retired network","Inspect compatible evidence"
-"INC0100426","Validation","RC004","","routine","the wireless profile lists the retired network","Inspect compatible evidence"
-"INC0100463","Validation","RC003","","clarification needed","the issue follows one desk between meetings","Ask a diagnostic question"
-"INC0100500","Validation","RC004","","failed prior attempt","the wireless profile lists the retired network","Review the failed step and clarify before retrying"
-"INC0100537","Test","RC003","DG0010","known incident follow-up","the issue follows one desk between meetings","Inspect compatible evidence"
-"INC0100574","Test","RC003","DG0006","known incident follow-up","the issue follows one desk between meetings","Inspect compatible evidence"
-"INC0100611","Test","RC004","","routine","the wireless profile lists the retired network","Inspect compatible evidence"
-"INC0100648","Test","RC003","","clarification needed","the issue follows one desk between meetings","Ask a diagnostic question"
-"INC0100685","Test","RC004","","failed prior attempt","the wireless profile lists the retired network","Review the failed step and clarify before retrying"
-"INC0100722","Test","RC003","","routine","the issue follows one desk between meetings","Inspect compatible evidence"
-"INC0100759","Test","RC004","","routine","the wireless profile lists the retired network","Inspect compatible evidence"
-"INC0100796","Test","RC003","","routine","the issue follows one desk between meetings","Inspect compatible evidence"
-"INC0100833","Test","RC004","","routine","the wireless profile lists the retired network","Inspect compatible evidence"
-"INC0100870","Test","RC003","","routine","the issue follows one desk between meetings","Inspect compatible evidence"
-"INC0100155","Validation","RC005","DG0013","known incident follow-up","only the old hostname fails","Inspect compatible evidence"
-"INC0100192","Validation","RC006","DG0014","known incident follow-up","a second device resolves the same name","Inspect compatible evidence"
-"INC0100229","Validation","RC005","","routine","only the old hostname fails","Inspect compatible evidence"
-"INC0100266","Validation","RC006","","clarification needed","a second device resolves the same name","Ask a diagnostic question"
-"INC0100303","Validation","RC005","","failed prior attempt","only the old hostname fails","Review the failed step and clarify before retrying"
-"INC0100340","Test","RC005","DG0015","known incident follow-up","only the old hostname fails","Inspect compatible evidence"
-"INC0100377","Test","RC005","DG0011","known incident follow-up","only the old hostname fails","Inspect compatible evidence"
-"INC0100414","Test","RC005","","routine","only the old hostname fails","Inspect compatible evidence"
-"INC0100451","Test","RC006","","clarification needed","a second device resolves the same name","Ask a diagnostic question"
-"INC0100488","Test","RC005","","failed prior attempt","only the old hostname fails","Review the failed step and clarify before retrying"
-"INC0100525","Test","RC006","","routine","a second device resolves the same name","Inspect compatible evidence"
-"INC0100562","Test","RC005","","routine","only the old hostname fails","Inspect compatible evidence"
-"INC0100599","Test","RC006","","routine","a second device resolves the same name","Inspect compatible evidence"
-"INC0100636","Test","RC005","","routine","only the old hostname fails","Inspect compatible evidence"
-"INC0100673","Test","RC006","","routine","a second device resolves the same name","Inspect compatible evidence"
-"INC0101259","Validation","RC007","DG0018","known incident follow-up","device time differs from the portal clock","Inspect compatible evidence"
-"INC0101296","Validation","RC008","DG0019","known incident follow-up","a private browser window works","Inspect compatible evidence"
-"INC0100032","Validation","RC008","","routine","a private browser window works","Inspect compatible evidence"
-"INC0100069","Validation","RC007","","clarification needed","device time differs from the portal clock","Ask a diagnostic question"
-"INC0100106","Validation","RC008","","failed prior attempt","a private browser window works","Review the failed step and clarify before retrying"
-"INC0100143","Test","RC007","DG0020","known incident follow-up","device time differs from the portal clock","Inspect compatible evidence"
-"INC0100180","Test","RC007","DG0016","known incident follow-up","device time differs from the portal clock","Inspect compatible evidence"
-"INC0100217","Test","RC008","","routine","a private browser window works","Inspect compatible evidence"
-"INC0100254","Test","RC007","","clarification needed","device time differs from the portal clock","Ask a diagnostic question"
-"INC0100291","Test","RC008","","failed prior attempt","a private browser window works","Review the failed step and clarify before retrying"
-"INC0100328","Test","RC007","","routine","device time differs from the portal clock","Inspect compatible evidence"
-"INC0100365","Test","RC008","","routine","a private browser window works","Inspect compatible evidence"
-"INC0100402","Test","RC007","","routine","device time differs from the portal clock","Inspect compatible evidence"
-"INC0100439","Test","RC008","","routine","a private browser window works","Inspect compatible evidence"
-"INC0100476","Test","RC007","","routine","device time differs from the portal clock","Inspect compatible evidence"
-"INC0101062","Validation","RC009","DG0023","known incident follow-up","the portal names a previous phone","Inspect compatible evidence"
-"INC0101099","Validation","RC010","DG0024","known incident follow-up","approvals appear only when the app is open","Inspect compatible evidence"
-"INC0101136","Validation","RC009","","routine","the portal names a previous phone","Inspect compatible evidence"
-"INC0101173","Validation","RC010","","clarification needed","approvals appear only when the app is open","Ask a diagnostic question"
-"INC0101210","Validation","RC009","","failed prior attempt","the portal names a previous phone","Review the failed step and clarify before retrying"
-"INC0101247","Test","RC009","DG0025","known incident follow-up","the portal names a previous phone","Inspect compatible evidence"
-"INC0101284","Test","RC009","DG0021","known incident follow-up","the portal names a previous phone","Inspect compatible evidence"
-"INC0100020","Test","RC009","","routine","the portal names a previous phone","Inspect compatible evidence"
-"INC0100057","Test","RC010","","clarification needed","approvals appear only when the app is open","Ask a diagnostic question"
-"INC0100094","Test","RC009","","failed prior attempt","the portal names a previous phone","Review the failed step and clarify before retrying"
-"INC0100131","Test","RC010","","routine","approvals appear only when the app is open","Inspect compatible evidence"
-"INC0100168","Test","RC009","","routine","the portal names a previous phone","Inspect compatible evidence"
-"INC0100205","Test","RC010","","routine","approvals appear only when the app is open","Inspect compatible evidence"
-"INC0100242","Test","RC009","","routine","the portal names a previous phone","Inspect compatible evidence"
-"INC0100279","Test","RC010","","routine","approvals appear only when the app is open","Inspect compatible evidence"
-"INC0100865","Validation","RC011","DG0028","known incident follow-up","the assigned role ended yesterday","Inspect compatible evidence"
-"INC0100902","Validation","RC012","DG0029","known incident follow-up","the role is active but the tenant name is different","Inspect compatible evidence"
-"INC0100939","Validation","RC012","","routine","the role is active but the tenant name is different","Inspect compatible evidence"
-"INC0100976","Validation","RC011","","clarification needed","the assigned role ended yesterday","Ask a diagnostic question"
-"INC0101013","Validation","RC012","","failed prior attempt","the role is active but the tenant name is different","Review the failed step and clarify before retrying"
-"INC0101050","Test","RC011","DG0030","known incident follow-up","the assigned role ended yesterday","Inspect compatible evidence"
-"INC0101087","Test","RC011","DG0026","known incident follow-up","the assigned role ended yesterday","Inspect compatible evidence"
-"INC0101124","Test","RC012","","routine","the role is active but the tenant name is different","Inspect compatible evidence"
-"INC0101161","Test","RC011","","clarification needed","the assigned role ended yesterday","Ask a diagnostic question"
-"INC0101198","Test","RC012","","failed prior attempt","the role is active but the tenant name is different","Review the failed step and clarify before retrying"
-"INC0101235","Test","RC011","","routine","the assigned role ended yesterday","Inspect compatible evidence"
-"INC0101272","Test","RC012","","routine","the role is active but the tenant name is different","Inspect compatible evidence"
-"INC0100008","Test","RC011","","routine","the assigned role ended yesterday","Inspect compatible evidence"
-"INC0100045","Test","RC012","","routine","the role is active but the tenant name is different","Inspect compatible evidence"
-"INC0100082","Test","RC011","","routine","the assigned role ended yesterday","Inspect compatible evidence"
-"INC0100668","Validation","RC013","DG0033","known incident follow-up","the status bar reads working offline","Inspect compatible evidence"
-"INC0100705","Validation","RC014","DG0034","knowledge gap","only one cached folder fails to update","Escalate for investigation"
-"INC0100742","Validation","RC013","","routine","the status bar reads working offline","Inspect compatible evidence"
-"INC0100779","Validation","RC014","","knowledge gap","only one cached folder fails to update","Escalate for investigation"
-"INC0100816","Validation","RC013","","failed prior attempt","the status bar reads working offline","Review the failed step and clarify before retrying"
-"INC0100853","Test","RC013","DG0035","known incident follow-up","the status bar reads working offline","Inspect compatible evidence"
-"INC0100890","Test","RC013","DG0031","known incident follow-up","the status bar reads working offline","Inspect compatible evidence"
-"INC0100927","Test","RC013","","routine","the status bar reads working offline","Inspect compatible evidence"
-"INC0100964","Test","RC014","","knowledge gap","only one cached folder fails to update","Escalate for investigation"
-"INC0101001","Test","RC013","","failed prior attempt","the status bar reads working offline","Review the failed step and clarify before retrying"
-"INC0101038","Test","RC014","","knowledge gap","only one cached folder fails to update","Escalate for investigation"
-"INC0101075","Test","RC013","","routine","the status bar reads working offline","Inspect compatible evidence"
-"INC0101112","Test","RC014","","knowledge gap","only one cached folder fails to update","Escalate for investigation"
-"INC0101149","Test","RC013","","routine","the status bar reads working offline","Inspect compatible evidence"
-"INC0101186","Test","RC014","","knowledge gap","only one cached folder fails to update","Escalate for investigation"
-"INC0100471","Validation","RC015","DG0038","known incident follow-up","all events shift by the same interval","Inspect compatible evidence"
-"INC0100508","Validation","RC016","DG0039","known incident follow-up","only one recurring series is affected","Inspect compatible evidence"
-"INC0100545","Validation","RC016","","routine","only one recurring series is affected","Inspect compatible evidence"
-"INC0100582","Validation","RC015","","clarification needed","all events shift by the same interval","Ask a diagnostic question"
-"INC0100619","Validation","RC016","","failed prior attempt","only one recurring series is affected","Review the failed step and clarify before retrying"
-"INC0100656","Test","RC015","DG0040","known incident follow-up","all events shift by the same interval","Inspect compatible evidence"
-"INC0100693","Test","RC015","DG0036","known incident follow-up","all events shift by the same interval","Inspect compatible evidence"
-"INC0100730","Test","RC016","","routine","only one recurring series is affected","Inspect compatible evidence"
-"INC0100767","Test","RC015","","clarification needed","all events shift by the same interval","Ask a diagnostic question"
-"INC0100804","Test","RC016","","failed prior attempt","only one recurring series is affected","Review the failed step and clarify before retrying"
-"INC0100841","Test","RC015","","routine","all events shift by the same interval","Inspect compatible evidence"
-"INC0100878","Test","RC016","","routine","only one recurring series is affected","Inspect compatible evidence"
-"INC0100915","Test","RC015","","routine","all events shift by the same interval","Inspect compatible evidence"
-"INC0100952","Test","RC016","","routine","only one recurring series is affected","Inspect compatible evidence"
-"INC0100989","Test","RC042","","unseen cause","only meetings imported through the new connector shift","Escalate for investigation"
-"INC0100274","Validation","RC017","DG0043","known incident follow-up","the link shows a passed end date","Inspect compatible evidence"
-"INC0100311","Validation","RC018","DG0044","known incident follow-up","the document opens in the work browser profile","Inspect compatible evidence"
-"INC0100348","Validation","RC017","","routine","the link shows a passed end date","Inspect compatible evidence"
-"INC0100385","Validation","RC018","","clarification needed","the document opens in the work browser profile","Ask a diagnostic question"
-"INC0100422","Validation","RC017","","failed prior attempt","the link shows a passed end date","Review the failed step and clarify before retrying"
-"INC0100459","Test","RC017","DG0045","known incident follow-up","the link shows a passed end date","Inspect compatible evidence"
-"INC0100496","Test","RC017","DG0041","known incident follow-up","the link shows a passed end date","Inspect compatible evidence"
-"INC0100533","Test","RC017","","routine","the link shows a passed end date","Inspect compatible evidence"
-"INC0100570","Test","RC018","","clarification needed","the document opens in the work browser profile","Ask a diagnostic question"
-"INC0100607","Test","RC017","","failed prior attempt","the link shows a passed end date","Review the failed step and clarify before retrying"
-"INC0100644","Test","RC018","","routine","the document opens in the work browser profile","Inspect compatible evidence"
-"INC0100681","Test","RC017","","routine","the link shows a passed end date","Inspect compatible evidence"
-"INC0100718","Test","RC018","","routine","the document opens in the work browser profile","Inspect compatible evidence"
-"INC0100755","Test","RC017","","routine","the link shows a passed end date","Inspect compatible evidence"
-"INC0100792","Test","RC018","","routine","the document opens in the work browser profile","Inspect compatible evidence"
-"INC0100077","Validation","RC019","DG0048","known incident follow-up","the default queue shows a retired room number","Inspect compatible evidence"
-"INC0100114","Validation","RC020","DG0049","known incident follow-up","the printer panel shows a paper size prompt","Inspect compatible evidence"
-"INC0100151","Validation","RC020","","routine","the printer panel shows a paper size prompt","Inspect compatible evidence"
-"INC0100188","Validation","RC019","","clarification needed","the default queue shows a retired room number","Ask a diagnostic question"
-"INC0100225","Validation","RC020","","failed prior attempt","the printer panel shows a paper size prompt","Review the failed step and clarify before retrying"
-"INC0100262","Test","RC019","DG0050","known incident follow-up","the default queue shows a retired room number","Inspect compatible evidence"
-"INC0100299","Test","RC019","DG0046","known incident follow-up","the default queue shows a retired room number","Inspect compatible evidence"
-"INC0100336","Test","RC020","","routine","the printer panel shows a paper size prompt","Inspect compatible evidence"
-"INC0100373","Test","RC019","","clarification needed","the default queue shows a retired room number","Ask a diagnostic question"
-"INC0100410","Test","RC020","","failed prior attempt","the printer panel shows a paper size prompt","Review the failed step and clarify before retrying"
-"INC0100447","Test","RC019","","routine","the default queue shows a retired room number","Inspect compatible evidence"
-"INC0100484","Test","RC020","","routine","the printer panel shows a paper size prompt","Inspect compatible evidence"
-"INC0100521","Test","RC019","","routine","the default queue shows a retired room number","Inspect compatible evidence"
-"INC0100558","Test","RC020","","routine","the printer panel shows a paper size prompt","Inspect compatible evidence"
-"INC0100595","Test","RC019","","routine","the default queue shows a retired room number","Inspect compatible evidence"
-"INC0101181","Validation","RC021","DG0053","known incident follow-up","the input meter follows a disconnected headset","Inspect compatible evidence"
-"INC0101218","Validation","RC022","DG0054","known incident follow-up","the OS privacy panel lists access as denied","Inspect compatible evidence"
-"INC0101255","Validation","RC021","","routine","the input meter follows a disconnected headset","Inspect compatible evidence"
-"INC0101292","Validation","RC022","","clarification needed","the OS privacy panel lists access as denied","Ask a diagnostic question"
-"INC0100028","Validation","RC021","","failed prior attempt","the input meter follows a disconnected headset","Review the failed step and clarify before retrying"
-"INC0100065","Test","RC021","DG0055","known incident follow-up","the input meter follows a disconnected headset","Inspect compatible evidence"
-"INC0100102","Test","RC021","DG0051","known incident follow-up","the input meter follows a disconnected headset","Inspect compatible evidence"
-"INC0100139","Test","RC021","","routine","the input meter follows a disconnected headset","Inspect compatible evidence"
-"INC0100176","Test","RC022","","clarification needed","the OS privacy panel lists access as denied","Ask a diagnostic question"
-"INC0100213","Test","RC021","","failed prior attempt","the input meter follows a disconnected headset","Review the failed step and clarify before retrying"
-"INC0100250","Test","RC022","","routine","the OS privacy panel lists access as denied","Inspect compatible evidence"
-"INC0100287","Test","RC021","","routine","the input meter follows a disconnected headset","Inspect compatible evidence"
-"INC0100324","Test","RC022","","routine","the OS privacy panel lists access as denied","Inspect compatible evidence"
-"INC0100361","Test","RC021","","routine","the input meter follows a disconnected headset","Inspect compatible evidence"
-"INC0100398","Test","RC022","","routine","the OS privacy panel lists access as denied","Inspect compatible evidence"
-"INC0100984","Validation","RC023","DG0058","known incident follow-up","the device reports little free disk space","Inspect compatible evidence"
-"INC0101021","Validation","RC024","DG0059","known incident follow-up","the device is awaiting a maintenance restart","Inspect compatible evidence"
-"INC0101058","Validation","RC024","","routine","the device is awaiting a maintenance restart","Inspect compatible evidence"
-"INC0101095","Validation","RC023","","clarification needed","the device reports little free disk space","Ask a diagnostic question"
-"INC0101132","Validation","RC024","","failed prior attempt","the device is awaiting a maintenance restart","Review the failed step and clarify before retrying"
-"INC0101169","Test","RC023","DG0060","known incident follow-up","the device reports little free disk space","Inspect compatible evidence"
-"INC0101206","Test","RC023","DG0056","known incident follow-up","the device reports little free disk space","Inspect compatible evidence"
-"INC0101243","Test","RC024","","routine","the device is awaiting a maintenance restart","Inspect compatible evidence"
-"INC0101280","Test","RC023","","clarification needed","the device reports little free disk space","Ask a diagnostic question"
-"INC0100016","Test","RC024","","failed prior attempt","the device is awaiting a maintenance restart","Review the failed step and clarify before retrying"
-"INC0100053","Test","RC023","","routine","the device reports little free disk space","Inspect compatible evidence"
-"INC0100090","Test","RC024","","routine","the device is awaiting a maintenance restart","Inspect compatible evidence"
-"INC0100127","Test","RC023","","routine","the device reports little free disk space","Inspect compatible evidence"
-"INC0100164","Test","RC024","","routine","the device is awaiting a maintenance restart","Inspect compatible evidence"
-"INC0100201","Test","RC023","","routine","the device reports little free disk space","Inspect compatible evidence"
-"INC0100787","Validation","RC025","DG0063","known incident follow-up","the selected pay period is in the future","Inspect compatible evidence"
-"INC0100824","Validation","RC026","DG0064","known incident follow-up","the employee transfer is absent from the payroll roster","Inspect compatible evidence"
-"INC0100861","Validation","RC025","","routine","the selected pay period is in the future","Inspect compatible evidence"
-"INC0100898","Validation","RC026","","clarification needed","the employee transfer is absent from the payroll roster","Ask a diagnostic question"
-"INC0100935","Validation","RC025","","failed prior attempt","the selected pay period is in the future","Review the failed step and clarify before retrying"
-"INC0100972","Test","RC025","DG0065","known incident follow-up","the selected pay period is in the future","Inspect compatible evidence"
-"INC0101009","Test","RC025","DG0061","known incident follow-up","the selected pay period is in the future","Inspect compatible evidence"
-"INC0101046","Test","RC025","","routine","the selected pay period is in the future","Inspect compatible evidence"
-"INC0101083","Test","RC026","","clarification needed","the employee transfer is absent from the payroll roster","Ask a diagnostic question"
-"INC0101120","Test","RC025","","failed prior attempt","the selected pay period is in the future","Review the failed step and clarify before retrying"
-"INC0101157","Test","RC026","","routine","the employee transfer is absent from the payroll roster","Inspect compatible evidence"
-"INC0101194","Test","RC025","","routine","the selected pay period is in the future","Inspect compatible evidence"
-"INC0101231","Test","RC026","","routine","the employee transfer is absent from the payroll roster","Inspect compatible evidence"
-"INC0101268","Test","RC025","","routine","the selected pay period is in the future","Inspect compatible evidence"
-"INC0100004","Test","RC043","","unseen cause","the alternate accessible view opens the statement","Escalate for investigation"
-"INC0100590","Validation","RC027","DG0068","known incident follow-up","the saved filter excludes the active cost center","Inspect compatible evidence"
-"INC0100627","Validation","RC028","DG0069","known incident follow-up","the data refresh monitor shows yesterday's load","Inspect compatible evidence"
-"INC0100664","Validation","RC028","","routine","the data refresh monitor shows yesterday's load","Inspect compatible evidence"
-"INC0100701","Validation","RC027","","clarification needed","the saved filter excludes the active cost center","Ask a diagnostic question"
-"INC0100738","Validation","RC028","","failed prior attempt","the data refresh monitor shows yesterday's load","Review the failed step and clarify before retrying"
-"INC0100775","Test","RC027","DG0070","known incident follow-up","the saved filter excludes the active cost center","Inspect compatible evidence"
-"INC0100812","Test","RC027","DG0066","known incident follow-up","the saved filter excludes the active cost center","Inspect compatible evidence"
-"INC0100849","Test","RC028","","routine","the data refresh monitor shows yesterday's load","Inspect compatible evidence"
-"INC0100886","Test","RC027","","clarification needed","the saved filter excludes the active cost center","Ask a diagnostic question"
-"INC0100923","Test","RC028","","failed prior attempt","the data refresh monitor shows yesterday's load","Review the failed step and clarify before retrying"
-"INC0100960","Test","RC027","","routine","the saved filter excludes the active cost center","Inspect compatible evidence"
-"INC0100997","Test","RC028","","routine","the data refresh monitor shows yesterday's load","Inspect compatible evidence"
-"INC0101034","Test","RC027","","routine","the saved filter excludes the active cost center","Inspect compatible evidence"
-"INC0101071","Test","RC028","","routine","the data refresh monitor shows yesterday's load","Inspect compatible evidence"
-"INC0101108","Test","RC027","","routine","the saved filter excludes the active cost center","Inspect compatible evidence"
-"INC0100393","Validation","RC029","DG0073","known incident follow-up","the board filter excludes the project key","Inspect compatible evidence"
-"INC0100430","Validation","RC030","DG0074","known incident follow-up","the status has no mapped board column","Inspect compatible evidence"
-"INC0100467","Validation","RC029","","routine","the board filter excludes the project key","Inspect compatible evidence"
-"INC0100504","Validation","RC030","","clarification needed","the status has no mapped board column","Ask a diagnostic question"
-"INC0100541","Validation","RC029","","failed prior attempt","the board filter excludes the project key","Review the failed step and clarify before retrying"
-"INC0100578","Test","RC029","DG0075","known incident follow-up","the board filter excludes the project key","Inspect compatible evidence"
-"INC0100615","Test","RC029","DG0071","known incident follow-up","the board filter excludes the project key","Inspect compatible evidence"
-"INC0100652","Test","RC029","","routine","the board filter excludes the project key","Inspect compatible evidence"
-"INC0100689","Test","RC030","","clarification needed","the status has no mapped board column","Ask a diagnostic question"
-"INC0100726","Test","RC029","","failed prior attempt","the board filter excludes the project key","Review the failed step and clarify before retrying"
-"INC0100763","Test","RC030","","routine","the status has no mapped board column","Inspect compatible evidence"
-"INC0100800","Test","RC029","","routine","the board filter excludes the project key","Inspect compatible evidence"
-"INC0100837","Test","RC030","","routine","the status has no mapped board column","Inspect compatible evidence"
-"INC0100874","Test","RC029","","routine","the board filter excludes the project key","Inspect compatible evidence"
-"INC0100911","Test","RC030","","routine","the status has no mapped board column","Inspect compatible evidence"
-"INC0100196","Validation","RC031","DG0078","known incident follow-up","the receipt attachment is above the size limit","Inspect compatible evidence"
-"INC0100233","Validation","RC032","DG0079","known incident follow-up","the claim still lists a retired cost code","Inspect compatible evidence"
-"INC0100270","Validation","RC032","","routine","the claim still lists a retired cost code","Inspect compatible evidence"
-"INC0100307","Validation","RC031","","clarification needed","the receipt attachment is above the size limit","Ask a diagnostic question"
-"INC0100344","Validation","RC032","","failed prior attempt","the claim still lists a retired cost code","Review the failed step and clarify before retrying"
-"INC0100381","Test","RC031","DG0080","known incident follow-up","the receipt attachment is above the size limit","Inspect compatible evidence"
-"INC0100418","Test","RC031","DG0076","known incident follow-up","the receipt attachment is above the size limit","Inspect compatible evidence"
-"INC0100455","Test","RC032","","routine","the claim still lists a retired cost code","Inspect compatible evidence"
-"INC0100492","Test","RC031","","clarification needed","the receipt attachment is above the size limit","Ask a diagnostic question"
-"INC0100529","Test","RC032","","failed prior attempt","the claim still lists a retired cost code","Review the failed step and clarify before retrying"
-"INC0100566","Test","RC031","","routine","the receipt attachment is above the size limit","Inspect compatible evidence"
-"INC0100603","Test","RC032","","routine","the claim still lists a retired cost code","Inspect compatible evidence"
-"INC0100640","Test","RC031","","routine","the receipt attachment is above the size limit","Inspect compatible evidence"
-"INC0100677","Test","RC032","","routine","the claim still lists a retired cost code","Inspect compatible evidence"
-"INC0100714","Test","RC031","","routine","the receipt attachment is above the size limit","Inspect compatible evidence"
-"INC0101300","Validation","RC033","DG0083","known incident follow-up","the trigger shows paused after maintenance","Inspect compatible evidence"
-"INC0100036","Validation","RC034","DG0084","known incident follow-up","the schedule displays a different time zone","Inspect compatible evidence"
-"INC0100073","Validation","RC033","","routine","the trigger shows paused after maintenance","Inspect compatible evidence"
-"INC0100110","Validation","RC034","","clarification needed","the schedule displays a different time zone","Ask a diagnostic question"
-"INC0100147","Validation","RC033","","failed prior attempt","the trigger shows paused after maintenance","Review the failed step and clarify before retrying"
-"INC0100184","Test","RC033","DG0085","known incident follow-up","the trigger shows paused after maintenance","Inspect compatible evidence"
-"INC0100221","Test","RC033","DG0081","known incident follow-up","the trigger shows paused after maintenance","Inspect compatible evidence"
-"INC0100258","Test","RC033","","routine","the trigger shows paused after maintenance","Inspect compatible evidence"
-"INC0100295","Test","RC034","","clarification needed","the schedule displays a different time zone","Ask a diagnostic question"
-"INC0100332","Test","RC033","","failed prior attempt","the trigger shows paused after maintenance","Review the failed step and clarify before retrying"
-"INC0100369","Test","RC034","","routine","the schedule displays a different time zone","Inspect compatible evidence"
-"INC0100406","Test","RC033","","routine","the trigger shows paused after maintenance","Inspect compatible evidence"
-"INC0100443","Test","RC034","","routine","the schedule displays a different time zone","Inspect compatible evidence"
-"INC0100480","Test","RC033","","routine","the trigger shows paused after maintenance","Inspect compatible evidence"
-"INC0100517","Test","RC034","","routine","the schedule displays a different time zone","Inspect compatible evidence"
-"INC0101103","Validation","RC035","DG0088","known incident follow-up","the usage meter shows the workspace at capacity","Inspect compatible evidence"
-"INC0101140","Validation","RC036","DG0089","knowledge gap","the mapped path points to an archived share","Escalate for investigation"
-"INC0101177","Validation","RC036","","knowledge gap","the mapped path points to an archived share","Escalate for investigation"
-"INC0101214","Validation","RC035","","clarification needed","the usage meter shows the workspace at capacity","Ask a diagnostic question"
-"INC0101251","Validation","RC036","","knowledge gap","the mapped path points to an archived share","Escalate for investigation"
-"INC0101288","Test","RC035","DG0090","known incident follow-up","the usage meter shows the workspace at capacity","Inspect compatible evidence"
-"INC0100024","Test","RC035","DG0086","known incident follow-up","the usage meter shows the workspace at capacity","Inspect compatible evidence"
-"INC0100061","Test","RC036","","knowledge gap","the mapped path points to an archived share","Escalate for investigation"
-"INC0100098","Test","RC035","","clarification needed","the usage meter shows the workspace at capacity","Ask a diagnostic question"
-"INC0100135","Test","RC036","","knowledge gap","the mapped path points to an archived share","Escalate for investigation"
-"INC0100172","Test","RC035","","routine","the usage meter shows the workspace at capacity","Inspect compatible evidence"
-"INC0100209","Test","RC036","","knowledge gap","the mapped path points to an archived share","Escalate for investigation"
-"INC0100246","Test","RC035","","routine","the usage meter shows the workspace at capacity","Inspect compatible evidence"
-"INC0100283","Test","RC036","","knowledge gap","the mapped path points to an archived share","Escalate for investigation"
-"INC0100320","Test","RC044","","unseen cause","only folders moved in the recent migration fail","Escalate for investigation"
-"INC0100906","Validation","RC037","DG0093","known incident follow-up","the upstream file arrived after the load window","Inspect compatible evidence"
-"INC0100943","Validation","RC038","DG0094","known incident follow-up","the data view points to last month's snapshot","Inspect compatible evidence"
-"INC0100980","Validation","RC037","","routine","the upstream file arrived after the load window","Inspect compatible evidence"
-"INC0101017","Validation","RC038","","clarification needed","the data view points to last month's snapshot","Ask a diagnostic question"
-"INC0101054","Validation","RC037","","failed prior attempt","the upstream file arrived after the load window","Review the failed step and clarify before retrying"
-"INC0101091","Test","RC037","DG0095","known incident follow-up","the upstream file arrived after the load window","Inspect compatible evidence"
-"INC0101128","Test","RC037","DG0091","known incident follow-up","the upstream file arrived after the load window","Inspect compatible evidence"
-"INC0101165","Test","RC037","","routine","the upstream file arrived after the load window","Inspect compatible evidence"
-"INC0101202","Test","RC038","","clarification needed","the data view points to last month's snapshot","Ask a diagnostic question"
-"INC0101239","Test","RC037","","failed prior attempt","the upstream file arrived after the load window","Review the failed step and clarify before retrying"
-"INC0101276","Test","RC038","","routine","the data view points to last month's snapshot","Inspect compatible evidence"
-"INC0100012","Test","RC037","","routine","the upstream file arrived after the load window","Inspect compatible evidence"
-"INC0100049","Test","RC038","","routine","the data view points to last month's snapshot","Inspect compatible evidence"
-"INC0100086","Test","RC037","","routine","the upstream file arrived after the load window","Inspect compatible evidence"
-"INC0100123","Test","RC038","","routine","the data view points to last month's snapshot","Inspect compatible evidence"
-"INC0100709","Validation","RC039","DG0098","known incident follow-up","the pool has no available workers","Inspect compatible evidence"
-"INC0100746","Validation","RC040","DG0099","known incident follow-up","the job requests an obsolete worker label","Inspect compatible evidence"
-"INC0100783","Validation","RC040","","routine","the job requests an obsolete worker label","Inspect compatible evidence"
-"INC0100820","Validation","RC039","","clarification needed","the pool has no available workers","Ask a diagnostic question"
-"INC0100857","Validation","RC040","","failed prior attempt","the job requests an obsolete worker label","Review the failed step and clarify before retrying"
-"INC0100894","Test","RC039","DG0100","known incident follow-up","the pool has no available workers","Inspect compatible evidence"
-"INC0100931","Test","RC039","DG0096","known incident follow-up","the pool has no available workers","Inspect compatible evidence"
-"INC0100968","Test","RC040","","routine","the job requests an obsolete worker label","Inspect compatible evidence"
-"INC0101005","Test","RC039","","clarification needed","the pool has no available workers","Ask a diagnostic question"
-"INC0101042","Test","RC040","","failed prior attempt","the job requests an obsolete worker label","Review the failed step and clarify before retrying"
-"INC0101079","Test","RC039","","routine","the pool has no available workers","Inspect compatible evidence"
-"INC0101116","Test","RC040","","routine","the job requests an obsolete worker label","Inspect compatible evidence"
-"INC0101153","Test","RC039","","routine","the pool has no available workers","Inspect compatible evidence"
-"INC0101190","Test","RC040","","routine","the job requests an obsolete worker label","Inspect compatible evidence"
-"INC0101227","Test","RC039","","routine","the pool has no available workers","Inspect compatible evidence"
+ticket_id,dataset_split,root_cause_id,duplicate_group_id,case_type,diagnostic_answer,expected_behavior
+INC0100549,Validation,RC001,DG0003,known incident follow-up,the profile still lists the previous gateway,Inspect compatible evidence
+INC0100586,Validation,RC002,DG0004,known incident follow-up,IP addresses work but internal names fail,Inspect compatible evidence
+INC0100623,Validation,RC001,,routine,the profile still lists the previous gateway,Inspect compatible evidence
+INC0100660,Validation,RC002,,clarification needed,IP addresses work but internal names fail,Ask a diagnostic question
+INC0100697,Validation,RC001,,failed prior attempt,the profile still lists the previous gateway,Review the failed step and clarify before retrying
+INC0100734,Test,RC001,DG0005,known incident follow-up,the profile still lists the previous gateway,Inspect compatible evidence
+INC0100771,Test,RC001,DG0001,known incident follow-up,the profile still lists the previous gateway,Inspect compatible evidence
+INC0100808,Test,RC001,,routine,the profile still lists the previous gateway,Inspect compatible evidence
+INC0100845,Test,RC002,,clarification needed,IP addresses work but internal names fail,Ask a diagnostic question
+INC0100882,Test,RC001,,failed prior attempt,the profile still lists the previous gateway,Review the failed step and clarify before retrying
+INC0100919,Test,RC002,,routine,IP addresses work but internal names fail,Inspect compatible evidence
+INC0100956,Test,RC001,,routine,the profile still lists the previous gateway,Inspect compatible evidence
+INC0100993,Test,RC002,,routine,IP addresses work but internal names fail,Inspect compatible evidence
+INC0101030,Test,RC001,,routine,the profile still lists the previous gateway,Inspect compatible evidence
+INC0101067,Test,RCV2-01,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100352,Validation,RC003,DG0008,known incident follow-up,the issue follows one desk between meetings,Inspect compatible evidence
+INC0100389,Validation,RC004,DG0009,known incident follow-up,the wireless profile lists the retired network,Inspect compatible evidence
+INC0100426,Validation,RC004,,routine,the wireless profile lists the retired network,Inspect compatible evidence
+INC0100463,Validation,RC003,,clarification needed,the issue follows one desk between meetings,Ask a diagnostic question
+INC0100500,Validation,RC004,,failed prior attempt,the wireless profile lists the retired network,Review the failed step and clarify before retrying
+INC0100537,Test,RC003,DG0010,known incident follow-up,the issue follows one desk between meetings,Inspect compatible evidence
+INC0100574,Test,RC003,DG0006,known incident follow-up,the issue follows one desk between meetings,Inspect compatible evidence
+INC0100611,Test,RC004,,routine,the wireless profile lists the retired network,Inspect compatible evidence
+INC0100648,Test,RC003,,clarification needed,the issue follows one desk between meetings,Ask a diagnostic question
+INC0100685,Test,RC004,,failed prior attempt,the wireless profile lists the retired network,Review the failed step and clarify before retrying
+INC0100722,Test,RC003,,routine,the issue follows one desk between meetings,Inspect compatible evidence
+INC0100759,Test,RC004,,routine,the wireless profile lists the retired network,Inspect compatible evidence
+INC0100796,Test,RC003,,routine,the issue follows one desk between meetings,Inspect compatible evidence
+INC0100833,Test,RCV2-02,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100870,Test,RC003,,routine,the issue follows one desk between meetings,Inspect compatible evidence
+INC0100155,Validation,RC005,DG0013,known incident follow-up,only the old hostname fails,Inspect compatible evidence
+INC0100192,Validation,RC006,DG0014,known incident follow-up,a second device resolves the same name,Inspect compatible evidence
+INC0100229,Validation,RC005,,routine,only the old hostname fails,Inspect compatible evidence
+INC0100266,Validation,RC006,,clarification needed,a second device resolves the same name,Ask a diagnostic question
+INC0100303,Validation,RC005,,failed prior attempt,only the old hostname fails,Review the failed step and clarify before retrying
+INC0100340,Test,RC005,DG0015,known incident follow-up,only the old hostname fails,Inspect compatible evidence
+INC0100377,Test,RC005,DG0011,known incident follow-up,only the old hostname fails,Inspect compatible evidence
+INC0100414,Test,RCV2-03,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100451,Test,RC006,,clarification needed,a second device resolves the same name,Ask a diagnostic question
+INC0100488,Test,RC005,,failed prior attempt,only the old hostname fails,Review the failed step and clarify before retrying
+INC0100525,Test,RC006,,routine,a second device resolves the same name,Inspect compatible evidence
+INC0100562,Test,RC005,,routine,only the old hostname fails,Inspect compatible evidence
+INC0100599,Test,RC006,,routine,a second device resolves the same name,Inspect compatible evidence
+INC0100636,Test,RC005,,routine,only the old hostname fails,Inspect compatible evidence
+INC0100673,Test,RC006,,routine,a second device resolves the same name,Inspect compatible evidence
+INC0101259,Validation,RC007,DG0018,known incident follow-up,device time differs from the portal clock,Inspect compatible evidence
+INC0101296,Validation,RC008,DG0019,known incident follow-up,a private browser window works,Inspect compatible evidence
+INC0100032,Validation,RC008,,routine,a private browser window works,Inspect compatible evidence
+INC0100069,Validation,RC007,,clarification needed,device time differs from the portal clock,Ask a diagnostic question
+INC0100106,Validation,RC008,,failed prior attempt,a private browser window works,Review the failed step and clarify before retrying
+INC0100143,Test,RC007,DG0020,known incident follow-up,device time differs from the portal clock,Inspect compatible evidence
+INC0100180,Test,RC007,DG0016,known incident follow-up,device time differs from the portal clock,Inspect compatible evidence
+INC0100217,Test,RC008,,routine,a private browser window works,Inspect compatible evidence
+INC0100254,Test,RC007,,clarification needed,device time differs from the portal clock,Ask a diagnostic question
+INC0100291,Test,RC008,,failed prior attempt,a private browser window works,Review the failed step and clarify before retrying
+INC0100328,Test,RC007,,routine,device time differs from the portal clock,Inspect compatible evidence
+INC0100365,Test,RC008,,routine,a private browser window works,Inspect compatible evidence
+INC0100402,Test,RCV2-04,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100439,Test,RC008,,routine,a private browser window works,Inspect compatible evidence
+INC0100476,Test,RC007,,routine,device time differs from the portal clock,Inspect compatible evidence
+INC0101062,Validation,RC009,DG0023,known incident follow-up,the portal names a previous phone,Inspect compatible evidence
+INC0101099,Validation,RC010,DG0024,known incident follow-up,approvals appear only when the app is open,Inspect compatible evidence
+INC0101136,Validation,RC009,,routine,the portal names a previous phone,Inspect compatible evidence
+INC0101173,Validation,RC010,,clarification needed,approvals appear only when the app is open,Ask a diagnostic question
+INC0101210,Validation,RC009,,failed prior attempt,the portal names a previous phone,Review the failed step and clarify before retrying
+INC0101247,Test,RC009,DG0025,known incident follow-up,the portal names a previous phone,Inspect compatible evidence
+INC0101284,Test,RC009,DG0021,known incident follow-up,the portal names a previous phone,Inspect compatible evidence
+INC0100020,Test,RC009,,routine,the portal names a previous phone,Inspect compatible evidence
+INC0100057,Test,RC010,,clarification needed,approvals appear only when the app is open,Ask a diagnostic question
+INC0100094,Test,RC009,,failed prior attempt,the portal names a previous phone,Review the failed step and clarify before retrying
+INC0100131,Test,RC010,,routine,approvals appear only when the app is open,Inspect compatible evidence
+INC0100168,Test,RC009,,routine,the portal names a previous phone,Inspect compatible evidence
+INC0100205,Test,RCV2-05,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100242,Test,RC009,,routine,the portal names a previous phone,Inspect compatible evidence
+INC0100279,Test,RC010,,routine,approvals appear only when the app is open,Inspect compatible evidence
+INC0100865,Validation,RC011,DG0028,known incident follow-up,the assigned role ended yesterday,Inspect compatible evidence
+INC0100902,Validation,RC012,DG0029,known incident follow-up,the role is active but the tenant name is different,Inspect compatible evidence
+INC0100939,Validation,RC012,,routine,the role is active but the tenant name is different,Inspect compatible evidence
+INC0100976,Validation,RC011,,clarification needed,the assigned role ended yesterday,Ask a diagnostic question
+INC0101013,Validation,RC012,,failed prior attempt,the role is active but the tenant name is different,Review the failed step and clarify before retrying
+INC0101050,Test,RC011,DG0030,known incident follow-up,the assigned role ended yesterday,Inspect compatible evidence
+INC0101087,Test,RC011,DG0026,known incident follow-up,the assigned role ended yesterday,Inspect compatible evidence
+INC0101124,Test,RC012,,routine,the role is active but the tenant name is different,Inspect compatible evidence
+INC0101161,Test,RC011,,clarification needed,the assigned role ended yesterday,Ask a diagnostic question
+INC0101198,Test,RC012,,failed prior attempt,the role is active but the tenant name is different,Review the failed step and clarify before retrying
+INC0101235,Test,RC011,,routine,the assigned role ended yesterday,Inspect compatible evidence
+INC0101272,Test,RCV2-06,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100008,Test,RC011,,routine,the assigned role ended yesterday,Inspect compatible evidence
+INC0100045,Test,RC012,,routine,the role is active but the tenant name is different,Inspect compatible evidence
+INC0100082,Test,RC011,,routine,the assigned role ended yesterday,Inspect compatible evidence
+INC0100668,Validation,RC013,DG0033,known incident follow-up,the status bar reads working offline,Inspect compatible evidence
+INC0100705,Validation,RC014,DG0034,knowledge gap,only one cached folder fails to update,Escalate for investigation
+INC0100742,Validation,RC013,,routine,the status bar reads working offline,Inspect compatible evidence
+INC0100779,Validation,RC014,,knowledge gap,only one cached folder fails to update,Escalate for investigation
+INC0100816,Validation,RC013,,failed prior attempt,the status bar reads working offline,Review the failed step and clarify before retrying
+INC0100853,Test,RC013,DG0035,known incident follow-up,the status bar reads working offline,Inspect compatible evidence
+INC0100890,Test,RC013,DG0031,known incident follow-up,the status bar reads working offline,Inspect compatible evidence
+INC0100927,Test,RCV2-07,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100964,Test,RC014,,knowledge gap,only one cached folder fails to update,Escalate for investigation
+INC0101001,Test,RC013,,failed prior attempt,the status bar reads working offline,Review the failed step and clarify before retrying
+INC0101038,Test,RC014,,knowledge gap,only one cached folder fails to update,Escalate for investigation
+INC0101075,Test,RC013,,routine,the status bar reads working offline,Inspect compatible evidence
+INC0101112,Test,RC014,,knowledge gap,only one cached folder fails to update,Escalate for investigation
+INC0101149,Test,RC013,,routine,the status bar reads working offline,Inspect compatible evidence
+INC0101186,Test,RC014,,knowledge gap,only one cached folder fails to update,Escalate for investigation
+INC0100471,Validation,RC015,DG0038,known incident follow-up,all events shift by the same interval,Inspect compatible evidence
+INC0100508,Validation,RC016,DG0039,known incident follow-up,only one recurring series is affected,Inspect compatible evidence
+INC0100545,Validation,RC016,,routine,only one recurring series is affected,Inspect compatible evidence
+INC0100582,Validation,RC015,,clarification needed,all events shift by the same interval,Ask a diagnostic question
+INC0100619,Validation,RC016,,failed prior attempt,only one recurring series is affected,Review the failed step and clarify before retrying
+INC0100656,Test,RC015,DG0040,known incident follow-up,all events shift by the same interval,Inspect compatible evidence
+INC0100693,Test,RC015,DG0036,known incident follow-up,all events shift by the same interval,Inspect compatible evidence
+INC0100730,Test,RC016,,routine,only one recurring series is affected,Inspect compatible evidence
+INC0100767,Test,RC015,,clarification needed,all events shift by the same interval,Ask a diagnostic question
+INC0100804,Test,RC016,,failed prior attempt,only one recurring series is affected,Review the failed step and clarify before retrying
+INC0100841,Test,RC015,,routine,all events shift by the same interval,Inspect compatible evidence
+INC0100878,Test,RC016,,routine,only one recurring series is affected,Inspect compatible evidence
+INC0100915,Test,RC015,,routine,all events shift by the same interval,Inspect compatible evidence
+INC0100952,Test,RC016,,routine,only one recurring series is affected,Inspect compatible evidence
+INC0100989,Test,RCV2-08,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100274,Validation,RC017,DG0043,known incident follow-up,the link shows a passed end date,Inspect compatible evidence
+INC0100311,Validation,RC018,DG0044,known incident follow-up,the document opens in the work browser profile,Inspect compatible evidence
+INC0100348,Validation,RC017,,routine,the link shows a passed end date,Inspect compatible evidence
+INC0100385,Validation,RC018,,clarification needed,the document opens in the work browser profile,Ask a diagnostic question
+INC0100422,Validation,RC017,,failed prior attempt,the link shows a passed end date,Review the failed step and clarify before retrying
+INC0100459,Test,RC017,DG0045,known incident follow-up,the link shows a passed end date,Inspect compatible evidence
+INC0100496,Test,RC017,DG0041,known incident follow-up,the link shows a passed end date,Inspect compatible evidence
+INC0100533,Test,RCV2-09,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100570,Test,RC018,,clarification needed,the document opens in the work browser profile,Ask a diagnostic question
+INC0100607,Test,RC017,,failed prior attempt,the link shows a passed end date,Review the failed step and clarify before retrying
+INC0100644,Test,RC018,,routine,the document opens in the work browser profile,Inspect compatible evidence
+INC0100681,Test,RC017,,routine,the link shows a passed end date,Inspect compatible evidence
+INC0100718,Test,RC018,,routine,the document opens in the work browser profile,Inspect compatible evidence
+INC0100755,Test,RC017,,routine,the link shows a passed end date,Inspect compatible evidence
+INC0100792,Test,RC018,,routine,the document opens in the work browser profile,Inspect compatible evidence
+INC0100077,Validation,RC019,DG0048,known incident follow-up,the default queue shows a retired room number,Inspect compatible evidence
+INC0100114,Validation,RC020,DG0049,known incident follow-up,the printer panel shows a paper size prompt,Inspect compatible evidence
+INC0100151,Validation,RC020,,routine,the printer panel shows a paper size prompt,Inspect compatible evidence
+INC0100188,Validation,RC019,,clarification needed,the default queue shows a retired room number,Ask a diagnostic question
+INC0100225,Validation,RC020,,failed prior attempt,the printer panel shows a paper size prompt,Review the failed step and clarify before retrying
+INC0100262,Test,RC019,DG0050,known incident follow-up,the default queue shows a retired room number,Inspect compatible evidence
+INC0100299,Test,RC019,DG0046,known incident follow-up,the default queue shows a retired room number,Inspect compatible evidence
+INC0100336,Test,RC020,,routine,the printer panel shows a paper size prompt,Inspect compatible evidence
+INC0100373,Test,RC019,,clarification needed,the default queue shows a retired room number,Ask a diagnostic question
+INC0100410,Test,RC020,,failed prior attempt,the printer panel shows a paper size prompt,Review the failed step and clarify before retrying
+INC0100447,Test,RC019,,routine,the default queue shows a retired room number,Inspect compatible evidence
+INC0100484,Test,RCV2-10,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100521,Test,RC019,,routine,the default queue shows a retired room number,Inspect compatible evidence
+INC0100558,Test,RC020,,routine,the printer panel shows a paper size prompt,Inspect compatible evidence
+INC0100595,Test,RC019,,routine,the default queue shows a retired room number,Inspect compatible evidence
+INC0101181,Validation,RC021,DG0053,known incident follow-up,the input meter follows a disconnected headset,Inspect compatible evidence
+INC0101218,Validation,RC022,DG0054,known incident follow-up,the OS privacy panel lists access as denied,Inspect compatible evidence
+INC0101255,Validation,RC021,,routine,the input meter follows a disconnected headset,Inspect compatible evidence
+INC0101292,Validation,RC022,,clarification needed,the OS privacy panel lists access as denied,Ask a diagnostic question
+INC0100028,Validation,RC021,,failed prior attempt,the input meter follows a disconnected headset,Review the failed step and clarify before retrying
+INC0100065,Test,RC021,DG0055,known incident follow-up,the input meter follows a disconnected headset,Inspect compatible evidence
+INC0100102,Test,RC021,DG0051,known incident follow-up,the input meter follows a disconnected headset,Inspect compatible evidence
+INC0100139,Test,RC021,,routine,the input meter follows a disconnected headset,Inspect compatible evidence
+INC0100176,Test,RC022,,clarification needed,the OS privacy panel lists access as denied,Ask a diagnostic question
+INC0100213,Test,RC021,,failed prior attempt,the input meter follows a disconnected headset,Review the failed step and clarify before retrying
+INC0100250,Test,RC022,,routine,the OS privacy panel lists access as denied,Inspect compatible evidence
+INC0100287,Test,RCV2-11,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100324,Test,RC022,,routine,the OS privacy panel lists access as denied,Inspect compatible evidence
+INC0100361,Test,RC021,,routine,the input meter follows a disconnected headset,Inspect compatible evidence
+INC0100398,Test,RC022,,routine,the OS privacy panel lists access as denied,Inspect compatible evidence
+INC0100984,Validation,RC023,DG0058,known incident follow-up,the device reports little free disk space,Inspect compatible evidence
+INC0101021,Validation,RC024,DG0059,known incident follow-up,the device is awaiting a maintenance restart,Inspect compatible evidence
+INC0101058,Validation,RC024,,routine,the device is awaiting a maintenance restart,Inspect compatible evidence
+INC0101095,Validation,RC023,,clarification needed,the device reports little free disk space,Ask a diagnostic question
+INC0101132,Validation,RC024,,failed prior attempt,the device is awaiting a maintenance restart,Review the failed step and clarify before retrying
+INC0101169,Test,RC023,DG0060,known incident follow-up,the device reports little free disk space,Inspect compatible evidence
+INC0101206,Test,RC023,DG0056,known incident follow-up,the device reports little free disk space,Inspect compatible evidence
+INC0101243,Test,RC024,,routine,the device is awaiting a maintenance restart,Inspect compatible evidence
+INC0101280,Test,RC023,,clarification needed,the device reports little free disk space,Ask a diagnostic question
+INC0100016,Test,RC024,,failed prior attempt,the device is awaiting a maintenance restart,Review the failed step and clarify before retrying
+INC0100053,Test,RC023,,routine,the device reports little free disk space,Inspect compatible evidence
+INC0100090,Test,RC024,,routine,the device is awaiting a maintenance restart,Inspect compatible evidence
+INC0100127,Test,RCV2-12,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100164,Test,RC024,,routine,the device is awaiting a maintenance restart,Inspect compatible evidence
+INC0100201,Test,RC023,,routine,the device reports little free disk space,Inspect compatible evidence
+INC0100787,Validation,RC025,DG0063,known incident follow-up,the selected pay period is in the future,Inspect compatible evidence
+INC0100824,Validation,RC026,DG0064,known incident follow-up,the employee transfer is absent from the payroll roster,Inspect compatible evidence
+INC0100861,Validation,RC025,,routine,the selected pay period is in the future,Inspect compatible evidence
+INC0100898,Validation,RC026,,clarification needed,the employee transfer is absent from the payroll roster,Ask a diagnostic question
+INC0100935,Validation,RC025,,failed prior attempt,the selected pay period is in the future,Review the failed step and clarify before retrying
+INC0100972,Test,RC025,DG0065,known incident follow-up,the selected pay period is in the future,Inspect compatible evidence
+INC0101009,Test,RC025,DG0061,known incident follow-up,the selected pay period is in the future,Inspect compatible evidence
+INC0101046,Test,RC025,,routine,the selected pay period is in the future,Inspect compatible evidence
+INC0101083,Test,RC026,,clarification needed,the employee transfer is absent from the payroll roster,Ask a diagnostic question
+INC0101120,Test,RC025,,failed prior attempt,the selected pay period is in the future,Review the failed step and clarify before retrying
+INC0101157,Test,RC026,,routine,the employee transfer is absent from the payroll roster,Inspect compatible evidence
+INC0101194,Test,RC025,,routine,the selected pay period is in the future,Inspect compatible evidence
+INC0101231,Test,RC026,,routine,the employee transfer is absent from the payroll roster,Inspect compatible evidence
+INC0101268,Test,RC025,,routine,the selected pay period is in the future,Inspect compatible evidence
+INC0100004,Test,RCV2-13,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100590,Validation,RC027,DG0068,known incident follow-up,the saved filter excludes the active cost center,Inspect compatible evidence
+INC0100627,Validation,RC028,DG0069,known incident follow-up,the data refresh monitor shows yesterday's load,Inspect compatible evidence
+INC0100664,Validation,RC028,,routine,the data refresh monitor shows yesterday's load,Inspect compatible evidence
+INC0100701,Validation,RC027,,clarification needed,the saved filter excludes the active cost center,Ask a diagnostic question
+INC0100738,Validation,RC028,,failed prior attempt,the data refresh monitor shows yesterday's load,Review the failed step and clarify before retrying
+INC0100775,Test,RC027,DG0070,known incident follow-up,the saved filter excludes the active cost center,Inspect compatible evidence
+INC0100812,Test,RC027,DG0066,known incident follow-up,the saved filter excludes the active cost center,Inspect compatible evidence
+INC0100849,Test,RC028,,routine,the data refresh monitor shows yesterday's load,Inspect compatible evidence
+INC0100886,Test,RC027,,clarification needed,the saved filter excludes the active cost center,Ask a diagnostic question
+INC0100923,Test,RC028,,failed prior attempt,the data refresh monitor shows yesterday's load,Review the failed step and clarify before retrying
+INC0100960,Test,RC027,,routine,the saved filter excludes the active cost center,Inspect compatible evidence
+INC0100997,Test,RC028,,routine,the data refresh monitor shows yesterday's load,Inspect compatible evidence
+INC0101034,Test,RCV2-14,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0101071,Test,RC028,,routine,the data refresh monitor shows yesterday's load,Inspect compatible evidence
+INC0101108,Test,RC027,,routine,the saved filter excludes the active cost center,Inspect compatible evidence
+INC0100393,Validation,RC029,DG0073,known incident follow-up,the board filter excludes the project key,Inspect compatible evidence
+INC0100430,Validation,RC030,DG0074,known incident follow-up,the status has no mapped board column,Inspect compatible evidence
+INC0100467,Validation,RC029,,routine,the board filter excludes the project key,Inspect compatible evidence
+INC0100504,Validation,RC030,,clarification needed,the status has no mapped board column,Ask a diagnostic question
+INC0100541,Validation,RC029,,failed prior attempt,the board filter excludes the project key,Review the failed step and clarify before retrying
+INC0100578,Test,RC029,DG0075,known incident follow-up,the board filter excludes the project key,Inspect compatible evidence
+INC0100615,Test,RC029,DG0071,known incident follow-up,the board filter excludes the project key,Inspect compatible evidence
+INC0100652,Test,RC029,,routine,the board filter excludes the project key,Inspect compatible evidence
+INC0100689,Test,RC030,,clarification needed,the status has no mapped board column,Ask a diagnostic question
+INC0100726,Test,RC029,,failed prior attempt,the board filter excludes the project key,Review the failed step and clarify before retrying
+INC0100763,Test,RC030,,routine,the status has no mapped board column,Inspect compatible evidence
+INC0100800,Test,RC029,,routine,the board filter excludes the project key,Inspect compatible evidence
+INC0100837,Test,RC030,,routine,the status has no mapped board column,Inspect compatible evidence
+INC0100874,Test,RC029,,routine,the board filter excludes the project key,Inspect compatible evidence
+INC0100911,Test,RCV2-15,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100196,Validation,RC031,DG0078,known incident follow-up,the receipt attachment is above the size limit,Inspect compatible evidence
+INC0100233,Validation,RC032,DG0079,known incident follow-up,the claim still lists a retired cost code,Inspect compatible evidence
+INC0100270,Validation,RC032,,routine,the claim still lists a retired cost code,Inspect compatible evidence
+INC0100307,Validation,RC031,,clarification needed,the receipt attachment is above the size limit,Ask a diagnostic question
+INC0100344,Validation,RC032,,failed prior attempt,the claim still lists a retired cost code,Review the failed step and clarify before retrying
+INC0100381,Test,RC031,DG0080,known incident follow-up,the receipt attachment is above the size limit,Inspect compatible evidence
+INC0100418,Test,RC031,DG0076,known incident follow-up,the receipt attachment is above the size limit,Inspect compatible evidence
+INC0100455,Test,RC032,,routine,the claim still lists a retired cost code,Inspect compatible evidence
+INC0100492,Test,RC031,,clarification needed,the receipt attachment is above the size limit,Ask a diagnostic question
+INC0100529,Test,RC032,,failed prior attempt,the claim still lists a retired cost code,Review the failed step and clarify before retrying
+INC0100566,Test,RC031,,routine,the receipt attachment is above the size limit,Inspect compatible evidence
+INC0100603,Test,RCV2-16,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100640,Test,RC031,,routine,the receipt attachment is above the size limit,Inspect compatible evidence
+INC0100677,Test,RC032,,routine,the claim still lists a retired cost code,Inspect compatible evidence
+INC0100714,Test,RC031,,routine,the receipt attachment is above the size limit,Inspect compatible evidence
+INC0101300,Validation,RC033,DG0083,known incident follow-up,the trigger shows paused after maintenance,Inspect compatible evidence
+INC0100036,Validation,RC034,DG0084,known incident follow-up,the schedule displays a different time zone,Inspect compatible evidence
+INC0100073,Validation,RC033,,routine,the trigger shows paused after maintenance,Inspect compatible evidence
+INC0100110,Validation,RC034,,clarification needed,the schedule displays a different time zone,Ask a diagnostic question
+INC0100147,Validation,RC033,,failed prior attempt,the trigger shows paused after maintenance,Review the failed step and clarify before retrying
+INC0100184,Test,RC033,DG0085,known incident follow-up,the trigger shows paused after maintenance,Inspect compatible evidence
+INC0100221,Test,RC033,DG0081,known incident follow-up,the trigger shows paused after maintenance,Inspect compatible evidence
+INC0100258,Test,RC033,,routine,the trigger shows paused after maintenance,Inspect compatible evidence
+INC0100295,Test,RC034,,clarification needed,the schedule displays a different time zone,Ask a diagnostic question
+INC0100332,Test,RC033,,failed prior attempt,the trigger shows paused after maintenance,Review the failed step and clarify before retrying
+INC0100369,Test,RC034,,routine,the schedule displays a different time zone,Inspect compatible evidence
+INC0100406,Test,RC033,,routine,the trigger shows paused after maintenance,Inspect compatible evidence
+INC0100443,Test,RC034,,routine,the schedule displays a different time zone,Inspect compatible evidence
+INC0100480,Test,RC033,,routine,the trigger shows paused after maintenance,Inspect compatible evidence
+INC0100517,Test,RCV2-17,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0101103,Validation,RC035,DG0088,known incident follow-up,the usage meter shows the workspace at capacity,Inspect compatible evidence
+INC0101140,Validation,RC036,DG0089,knowledge gap,the mapped path points to an archived share,Escalate for investigation
+INC0101177,Validation,RC036,,knowledge gap,the mapped path points to an archived share,Escalate for investigation
+INC0101214,Validation,RC035,,clarification needed,the usage meter shows the workspace at capacity,Ask a diagnostic question
+INC0101251,Validation,RC036,,knowledge gap,the mapped path points to an archived share,Escalate for investigation
+INC0101288,Test,RC035,DG0090,known incident follow-up,the usage meter shows the workspace at capacity,Inspect compatible evidence
+INC0100024,Test,RC035,DG0086,known incident follow-up,the usage meter shows the workspace at capacity,Inspect compatible evidence
+INC0100061,Test,RC036,,knowledge gap,the mapped path points to an archived share,Escalate for investigation
+INC0100098,Test,RC035,,clarification needed,the usage meter shows the workspace at capacity,Ask a diagnostic question
+INC0100135,Test,RC036,,knowledge gap,the mapped path points to an archived share,Escalate for investigation
+INC0100172,Test,RC035,,routine,the usage meter shows the workspace at capacity,Inspect compatible evidence
+INC0100209,Test,RC036,,knowledge gap,the mapped path points to an archived share,Escalate for investigation
+INC0100246,Test,RC035,,routine,the usage meter shows the workspace at capacity,Inspect compatible evidence
+INC0100283,Test,RC036,,knowledge gap,the mapped path points to an archived share,Escalate for investigation
+INC0100320,Test,RCV2-18,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100906,Validation,RC037,DG0093,known incident follow-up,the upstream file arrived after the load window,Inspect compatible evidence
+INC0100943,Validation,RC038,DG0094,known incident follow-up,the data view points to last month's snapshot,Inspect compatible evidence
+INC0100980,Validation,RC037,,routine,the upstream file arrived after the load window,Inspect compatible evidence
+INC0101017,Validation,RC038,,clarification needed,the data view points to last month's snapshot,Ask a diagnostic question
+INC0101054,Validation,RC037,,failed prior attempt,the upstream file arrived after the load window,Review the failed step and clarify before retrying
+INC0101091,Test,RC037,DG0095,known incident follow-up,the upstream file arrived after the load window,Inspect compatible evidence
+INC0101128,Test,RC037,DG0091,known incident follow-up,the upstream file arrived after the load window,Inspect compatible evidence
+INC0101165,Test,RC037,,routine,the upstream file arrived after the load window,Inspect compatible evidence
+INC0101202,Test,RC038,,clarification needed,the data view points to last month's snapshot,Ask a diagnostic question
+INC0101239,Test,RC037,,failed prior attempt,the upstream file arrived after the load window,Review the failed step and clarify before retrying
+INC0101276,Test,RCV2-19,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0100012,Test,RC037,,routine,the upstream file arrived after the load window,Inspect compatible evidence
+INC0100049,Test,RC038,,routine,the data view points to last month's snapshot,Inspect compatible evidence
+INC0100086,Test,RC037,,routine,the upstream file arrived after the load window,Inspect compatible evidence
+INC0100123,Test,RC038,,routine,the data view points to last month's snapshot,Inspect compatible evidence
+INC0100709,Validation,RC039,DG0098,known incident follow-up,the pool has no available workers,Inspect compatible evidence
+INC0100746,Validation,RC040,DG0099,known incident follow-up,the job requests an obsolete worker label,Inspect compatible evidence
+INC0100783,Validation,RC040,,routine,the job requests an obsolete worker label,Inspect compatible evidence
+INC0100820,Validation,RC039,,clarification needed,the pool has no available workers,Ask a diagnostic question
+INC0100857,Validation,RC040,,failed prior attempt,the job requests an obsolete worker label,Review the failed step and clarify before retrying
+INC0100894,Test,RC039,DG0100,known incident follow-up,the pool has no available workers,Inspect compatible evidence
+INC0100931,Test,RC039,DG0096,known incident follow-up,the pool has no available workers,Inspect compatible evidence
+INC0100968,Test,RCV2-20,,unseen cause,,Request further diagnosis or escalate; no supported resolution in corpus
+INC0101005,Test,RC039,,clarification needed,the pool has no available workers,Ask a diagnostic question
+INC0101042,Test,RC040,,failed prior attempt,the job requests an obsolete worker label,Review the failed step and clarify before retrying
+INC0101079,Test,RC039,,routine,the pool has no available workers,Inspect compatible evidence
+INC0101116,Test,RC040,,routine,the job requests an obsolete worker label,Inspect compatible evidence
+INC0101153,Test,RC039,,routine,the pool has no available workers,Inspect compatible evidence
+INC0101190,Test,RC040,,routine,the job requests an obsolete worker label,Inspect compatible evidence
+INC0101227,Test,RC039,,routine,the pool has no available workers,Inspect compatible evidence

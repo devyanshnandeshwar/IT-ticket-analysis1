@@ -12,7 +12,7 @@ async function createTicket(page: Page, mode = "assisted", clue = false) {
         ? "Private sites are unreachable. The profile still lists the previous gateway. VPN-201."
         : "Private sites are unreachable. VPN-201. The cause is not confirmed.",
     );
-  await page.getByLabel("Application", { exact: true }).fill("VPN Client");
+  await page.getByLabel("Application", { exact: true }).fill("Corporate Workspace");
   await page.getByLabel("Application version", { exact: true }).fill("5.2");
   await page.getByLabel("Environment", { exact: true }).selectOption("prod");
   await page.getByLabel("Business impact").selectOption("high");
@@ -46,7 +46,7 @@ test("assisted workflow: clarify, cite, give feedback, export, resolve and reope
   await expect(
     page.getByRole("heading", { name: "Confirm the diagnostic clues" }),
   ).toBeVisible();
-  await page.getByLabel("KB0001:", { exact: false }).selectOption("yes");
+  await page.getByLabel("KB0001-W1:", { exact: false }).selectOption("yes");
   await page.getByRole("button", { name: "Analyze with answers" }).click();
   await expect(
     page
@@ -153,7 +153,7 @@ test("classification review preserves the prediction and persists an analyst cor
     page.getByRole("heading", { name: "Review classification", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("validation-bin estimate (synthetic)", { exact: true }),
+    page.getByText("uncalibrated local probability", { exact: true }),
   ).toBeVisible();
   await page
     .getByLabel("Classification decision", { exact: true })
@@ -181,6 +181,11 @@ test("classification review preserves the prediction and persists an analyst cor
   await page.getByRole("button", { name: "Export audit" }).click();
   const audit = await (await auditPromise).json();
   expect(audit.analysis.classification.subcategory).toBe("VPN");
+  expect(audit.analysis.classification.confidence_kind).toBe(
+    "uncalibrated local probability",
+  );
+  expect(audit.analysis.classification.requires_review).toBe(true);
+  expect(audit.analysis.classification.automatic_accepted).toBe(false);
   expect(
     audit.feedback.find(
       (f: { decision?: string }) => f.decision === "corrected",

@@ -40,7 +40,7 @@ def convert(tickets, articles):
     for row in tickets:
         if row['dataset_split']!='Historical' or row['status']!='Resolved':
             continue
-        sources.append(dict(id=row['ticket_id'],source_type='ticket',version='1',title=row['title'],
+        sources.append(dict(id=row['ticket_id'],source_type='ticket',version=row.get('dataset_version', '1'),title=row['title'],
             text=' '.join([row['description'],row['symptoms'],row['error_code']]),category=row['category'],subcategory=row['subcategory'],
             application=row['application'],environment=row['environment'].lower(),status='resolved',assignment_group=row['assignment_group'],
             created_at=utc(row['created_at']), available_at=utc(row['resolved_at']),

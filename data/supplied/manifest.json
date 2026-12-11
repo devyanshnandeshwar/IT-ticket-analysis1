@@ -1,0 +1,32 @@
+{
+  "dataset_version": "synthetic-v2",
+  "synthetic": true,
+  "source_archive_sha256": "62f483fe325844d44e44af12780c6f2f16f4e9e6022a0ebd63bed3414f97ac6a",
+  "authoring_sha256": {
+    "language_network.json": "01081d815785df85e3190fcd3a42ba170f8db98231f3e58b5356659d8e79723f",
+    "language_apps.json": "0a86909b2c6540b2a9a4569c8bb288b4f91b1368caf002b55dd74aadd9168f58"
+  },
+  "generator_sha256": "ccae171ad3a8e4c43a2244742b1af09afa53f63ec4be4c60f59b4f2c289e4b83",
+  "splits": {
+    "Historical": 1000,
+    "Test": 200,
+    "Validation": 100
+  },
+  "balance": "Equal subcategory counts and equal P1-P4 counts in each split; parent categories differ.",
+  "unseen_test_cases": 20,
+  "knowledge_articles": 178,
+  "unique_original_knowledge_articles": 48,
+  "review_status": "Synthetic development benchmark; no independent human or vendor validation.",
+  "files_sha256": {
+    "audit_log.csv": "d40f2780f70f78939a11624ad174023cd925ea050deba99d12d1953f027e7a2c",
+    "evaluation_key.csv": "6b8d983af68779cb4ba0a893444de79b2b7f9b943445283a456fe5ea95538ea2",
+    "feedback.csv": "50b790a62a0ca98bf8b0a8a0cfcb0e8c519a2051de1bbbfb9d82913ada3d7d2a",
+    "kb_articles.csv": "2cdf5ade8cd5dcd101d91ed5b8252286603524dc2e99838998abe52dac9cc954",
+    "taxonomy.csv": "e636aa0736f65dfbf7090f2cf752049f21465129495b7ac7844c5a6b1841ef4f",
+    "test_inputs.csv": "9dcb7138e40102ad59b03b74e5889fb83c27656ebc4e9928e98aa8fb9c777cc5",
+    "tickets.csv": "5512a0597f4f281ac1c76bcc9c393ec8c00a79e8b4ec7af09fbd74b0f95b12fd",
+    "validation_inputs.csv": "03705e9edaa5bcff4917a1c0d8a1ca3be42115863031574e5bebdcf4ab68962a",
+    "provenance.json": "e6b03136708041fddbb338349dfda55d7c99759dbbb01b5e527d6f01dd110ed3",
+    "README.txt": "35f4679183144261722be2cf1c10de4dbb0249785ca3e45701f9396fb24954fb"
+  }
+}

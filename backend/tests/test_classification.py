@@ -143,7 +143,7 @@ def test_model_generation_cannot_overwrite_classification():
     assert result['resolution_paths']
 
 
-def test_taxonomy_matches_supplied_labels_and_policy_matches_current_corpus():
+def test_taxonomy_matches_supplied_labels_and_frozen_baseline_abstains_from_acceptance():
     import csv
     from pathlib import Path
     from backend.ticket_api.classification import HybridClassifier, load_taxonomy
@@ -152,8 +152,11 @@ def test_taxonomy_matches_supplied_labels_and_policy_matches_current_corpus():
         (r['category'], r['subcategory']) for r in load_taxonomy()['labels']}
     engine = HybridClassifier(MemoryStore())
     snapshot = engine.local({'description': 'VPN gateway'}, NOW)
-    assert snapshot['training_sha256'] == engine.policy['training_sha256']
+    assert snapshot['frozen'] is True
     assert snapshot['training_rows'] == 912
-    assert engine.calibrated(snapshot, NOW) is not None
-    engine.policy = engine.policy | {'training_sha256': 'changed'}
+    assert len(snapshot['training_sha256']) == 64
+    assert engine.calibrated(snapshot, NOW) is None
+    assert snapshot['automatic_accepted'] is False
+    # Legacy validation bins cannot calibrate a different frozen artifact.
+    engine.policy = engine.policy | {'threshold': 0}
     assert engine.calibrated(snapshot, NOW) is None

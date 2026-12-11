@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 
 from .storage import tokens
@@ -26,7 +27,20 @@ def diagnostic_confirmed(source, ticket, query):
         return False
     # Explicit denial/uncertainty must not accidentally confirm a quoted clue.
     prefix = query[max(0, position - 50):position].casefold()
-    return not any(word in prefix.split() for word in ('not', 'never', 'whether', 'unsure', 'deny', 'false'))
+    suffix = query[position+len(clue):]
+    if suffix.lstrip().startswith('?'):
+        return False
+    suffix = re.split(r'[.;?!\n]',suffix,maxsplit=1)[0].casefold()
+    uncertain = {'not','never','whether','unsure','deny','false','cannot',"can't",'unknown','unconfirmed','uncertain','incorrect'}
+    return not (set(prefix.split()) | set(suffix.split())) & uncertain
+
+
+def repeats_failed_action(source, ticket):
+    # shortcut: recognizes the authored failed-attempt template; use adjudicated attempt fields for general intake.
+    attempts = re.findall(r'Already attempted without resolving the symptom:\s*(.*?)\.\s*Please reassess',
+                          ticket.get('description',''), flags=re.I)
+    return any(attempt.casefold().strip().rstrip('.') == step.casefold().strip().rstrip('.')
+               for attempt in attempts for step in source.get('steps',[]))
 
 
 class Analyzer:
@@ -37,7 +51,7 @@ class Analyzer:
     def analyze(self, ticket, filters, now):
         query = ticket.get('title', '') + ' ' + ticket['description']
         effective = dict(filters)
-        for field in ('application', 'environment'):
+        for field in ('application', 'environment', 'application_version'):
             if ticket.get(field):
                 effective[field] = ticket[field]
         cutoff = min(now, datetime.fromisoformat(ticket['created_at'])) if ticket.get('created_at') else now
@@ -47,15 +61,25 @@ class Analyzer:
                 embedding = self.provider.embed(query)
             except Exception:
                 retrieval_mode = 'lexical (embedding unavailable)'
-        hits = self.store.search(query, effective, cutoff, embedding=embedding)
+        retrieval_filters = dict(effective)
+        retrieval_filters['_excluded_source_ids'] = [key for key,value in ticket.get('diagnostic_answers',{}).items() if value=='no']
+        hint = self.classifier.local(ticket,cutoff)
+        if hint['scores']:
+            retrieval_filters['_category_hint'] = hint['scores'][0]['category']
+        hits = self.store.search(query, retrieval_filters, cutoff, embedding=embedding)
         if embedding and self.store.kind == 'postgres':
             retrieval_mode = 'hybrid' if any(h.get('semantic_match') for h in hits) else 'lexical (no semantic matches)'
         candidates = [h for h in hits if h.get('reviewed') and h.get('steps') and
                       (h['source_type'] == 'kb' or h.get('status') == 'resolved') and
-                      tokens(query) & tokens(h['title'] + ' ' + h['text']) and
+                      h.get('resolution_success') is not False and
+                      (tokens(query) & tokens(h['title'] + ' ' + h['text']) or
+                       (h.get('semantic_match') and (h.get('diagnostic_question') or h.get('diagnostic_clue')))) and
                       (not h.get('required_terms') or set(h['required_terms']) & tokens(query))]
         questions, diagnostics, eligible, warnings = [], [], [], []
         for source in candidates:
+            if repeats_failed_action(source,ticket):
+                questions.append(f"{source['id']} repeats an action already reported as failed. Confirm the attempt and investigate the cause before retrying.")
+                continue
             versions = source.get('applicable_versions', [])
             if versions and ticket.get('application_version') not in versions:
                 questions.append(f"Confirm application version. {source['id']} supports only {', '.join(versions)}.")
@@ -75,6 +99,7 @@ class Analyzer:
             if source.get('resolution_category') == 'Workaround':
                 warnings.append(f"{source['id']} records temporary relief, not a durable resolution.")
         classification = self.classifier.classify(ticket, hits, cutoff, self.provider)
+        classification['resolution_evidence_confidence'] = 'diagnostically_supported' if eligible else 'unavailable'
         classification['priority'] = priority(ticket.get('impact'), ticket.get('urgency'))
         questions.extend(classification['missing_information'])
         fallback = [{'source_id': h['id'], 'step_indexes': list(range(len(h['steps'])))} for h in eligible[:2]]
@@ -130,6 +155,7 @@ class Analyzer:
                 'diagnostics': diagnostics, 'warnings': warnings,
                 'disposition': 'review' if paths else ('escalate' if warnings and not diagnostics else 'clarify'),
                 'filters': effective, 'evidence_as_of': cutoff.isoformat(), 'policy_version': POLICY_VERSION,
+                'corpus_version': hits[0].get('corpus_version') if hits else getattr(self.store,'corpus_version',None),
                 'retrieval_mode': retrieval_mode, 'provider': provider_name, 'model': model,
                 'degraded': unavailable or not self.provider,
                 'notice': 'Synthetic demo evidence. Suggestions require analyst review; no actions are executed.'}

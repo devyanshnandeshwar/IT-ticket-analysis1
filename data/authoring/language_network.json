@@ -1,0 +1,232 @@
+{
+  "VPN": {
+    "Historical": [
+      {"title": "Connected remotely, but work pages will not load", "symptom": "The connection says it is established, yet the internal pages I need keep waiting and never open."},
+      {"title": "Cannot reach staff resources from home", "symptom": "I can get connected from my laptop, but opening a staff resource ends with a page unavailable message."},
+      {"title": "Remote session has no access to intranet pages", "symptom": "Internal web requests time out while the remote connection indicator remains connected."},
+      {"title": "Work links stop at a blank loading screen", "symptom": "After connecting for remote work, my usual internal links sit on a blank screen with the loading symbol spinning."},
+      {"title": "Private pages unavailable during remote work", "symptom": "The remote connection completes, but none of the private pages I have tried will finish opening."}
+    ],
+    "Validation": [
+      {"title": "Signed into remote access and still cannot open work sites", "symptom": "I have a connected status for remote access and an endless wait whenever I select an internal site."},
+      {"title": "Intranet request expires after connection completes", "symptom": "A request to the internal home page reaches its timeout after the remote session has been established."},
+      {"title": "Remote work connection looks ready but pages are inaccessible", "symptom": "Everything looks connected on my laptop; going to a private work page just gives me a cannot reach this page notice."}
+    ],
+    "Test": [
+      {"title": "Connected status without usable internal access", "symptom": "The remote session reports success, although internal resources remain inaccessible from this device."},
+      {"title": "Company pages hang after I connect", "symptom": "I get through the remote connection screen normally, then every company-only page hangs before any content appears."},
+      {"title": "Unable to start work after remote sign-in", "symptom": "Remote access says I am connected, but the internal pages for my morning tasks do not come up."},
+      {"title": "Private web requests fail in an active remote session", "symptom": "With a remote session active, private web requests wait for a while and then report that the destination is unavailable."},
+      {"title": "Work portal never appears over remote access", "symptom": "My connection is showing as up, but I cannot get beyond the loading screen for the internal portal."}
+    ],
+    "unseen_cause": "Remote access gateway session capacity exhausted",
+    "unseen_detail": "The reporter has been unable to open the internal start page during this morning's remote session."
+  },
+  "Wireless": {
+    "Historical": [
+      {"title": "Office wireless keeps dropping out", "symptom": "My laptop loses its wireless connection at the office and then shows the connection coming back a little later."},
+      {"title": "Repeated wireless disconnects during work", "symptom": "The office wireless connection disconnects several times while I am using the laptop."},
+      {"title": "Laptop will not stay on office Wi-Fi", "symptom": "I join the office Wi-Fi, get online briefly, and find myself disconnected again."},
+      {"title": "Wireless connection is interrupted repeatedly", "symptom": "The workstation records repeated transitions from connected to disconnected on the office wireless network."},
+      {"title": "Keep losing internet while working wirelessly", "symptom": "The wireless icon switches to disconnected in the middle of my work at the office."}
+    ],
+    "Validation": [
+      {"title": "Office connection falls away without warning", "symptom": "The wireless connection disappears while I am working and I have to wait before I can get online again."},
+      {"title": "Wi-Fi session does not remain connected", "symptom": "This device can join the office wireless network, but the connected state does not last through a normal work session."},
+      {"title": "Wireless drops are interrupting calls", "symptom": "During calls at the office, my laptop's Wi-Fi changes to disconnected and the call stops responding."}
+    ],
+    "Test": [
+      {"title": "Cannot maintain a wireless session at work", "symptom": "The office wireless link comes up and goes down repeatedly on this laptop."},
+      {"title": "Connection vanishes partway through online tasks", "symptom": "While I am on office Wi-Fi, a task will stop loading and the laptop will show that it is no longer connected."},
+      {"title": "Laptop goes offline several times each morning", "symptom": "My office wireless connection cuts out repeatedly before I can finish the tasks I am working on."},
+      {"title": "Recurring loss of office wireless connectivity", "symptom": "The device repeatedly leaves the connected wireless state during ordinary use in the office."},
+      {"title": "Wi-Fi is there one moment and gone the next", "symptom": "At work I can be online one minute and see no wireless connection the next, without doing anything to the connection controls."}
+    ],
+    "unseen_cause": "Radio interference from a nearby non-network transmitter",
+    "unseen_detail": "The reporter noticed several brief disconnections while completing an online form."
+  },
+  "Name resolution": {
+    "Historical": [
+      {"title": "Internal address returns site not found", "symptom": "Entering the internal website address produces a site cannot be found message before any page appears."},
+      {"title": "Cannot find the staff site by its address", "symptom": "When I type the staff site's address, the browser says it cannot find that site."},
+      {"title": "Internal hostname is not resolving", "symptom": "The lookup for the internal website name does not return a usable address on this workstation."},
+      {"title": "Work bookmark opens a name lookup error", "symptom": "My saved internal link leads straight to a message saying the website name could not be found."},
+      {"title": "Browser cannot locate an internal website", "symptom": "The browser cannot locate the internal site using the address I have been given."}
+    ],
+    "Validation": [
+      {"title": "Staff page name cannot be looked up", "symptom": "Requests for the internal page stop with a name lookup failure rather than displaying the page."},
+      {"title": "Internal web link says the address is unknown", "symptom": "I follow the link to our internal site and get an unknown address message."},
+      {"title": "Website name produces no destination", "symptom": "A lookup of the work website's hostname produces no destination that this device can use."}
+    ],
+    "Test": [
+      {"title": "Cannot get past the internal site address", "symptom": "I put in the internal web address, but all I get is a message that the site name was not found."},
+      {"title": "Lookup fails before the work page opens", "symptom": "The attempt to open an internal page fails at the hostname lookup stage."},
+      {"title": "Saved staff link is not being located", "symptom": "Opening the saved staff link gives a cannot locate server message with no page content."},
+      {"title": "Workstation cannot resolve the intranet name", "symptom": "The workstation reports that it cannot resolve the name used for the intranet page."},
+      {"title": "Internal page address goes nowhere", "symptom": "The address for the internal page will not open; the browser tells me it cannot find the named site."}
+    ],
+    "unseen_cause": "Authoritative internal DNS zone temporarily unavailable",
+    "unseen_detail": "The reporter could not open the internal page when returning to a task after lunch."
+  },
+  "Single sign-on": {
+    "Historical": [
+      {"title": "Sign-in sends me back to the first screen", "symptom": "I complete the sign-in screens and land back on the welcome page instead of reaching my work area."},
+      {"title": "Login goes around in a circle", "symptom": "Every time I finish signing in, the page asks me to start signing in again."},
+      {"title": "Authentication flow returns to its entry page", "symptom": "The sign-in flow returns to its initial screen without opening an authenticated workspace."},
+      {"title": "Cannot move beyond the welcome page", "symptom": "After I enter my sign-in details, the welcome page comes back and I am still not inside."},
+      {"title": "Repeated login screens block access", "symptom": "I go through login, briefly see a loading page, and end up at the same login screen."}
+    ],
+    "Validation": [
+      {"title": "Successful-looking sign-in starts over", "symptom": "The sign-in process looks as though it has finished, but it immediately presents the starting page again."},
+      {"title": "Welcome screen reappears after authentication", "symptom": "Completing the authentication prompts returns the browser to the welcome screen with no usable session."},
+      {"title": "Being asked to log in over and over", "symptom": "I cannot get to my work because the site keeps putting me through the login screens again."}
+    ],
+    "Test": [
+      {"title": "Login never reaches the workspace", "symptom": "The sign-in pages take me back to where I started each time, and the workspace never appears."},
+      {"title": "Sign-in sequence ends at another sign-in prompt", "symptom": "After the last sign-in step, the browser displays a fresh sign-in prompt rather than the requested page."},
+      {"title": "Stuck repeating the welcome screen", "symptom": "I select sign in and go through the steps, only to be shown the welcome screen all over again."},
+      {"title": "Authentication does not leave an active session", "symptom": "The authentication sequence finishes by redirecting to its entry page, and the requested workspace remains inaccessible."},
+      {"title": "Work access loops back to login", "symptom": "Trying to open my work area leads to login, and finishing login leads straight back to login."}
+    ],
+    "unseen_cause": "Federated identity signing certificate rollover mismatch",
+    "unseen_detail": "The reporter has repeated the sign-in journey twice without reaching the requested work area."
+  },
+  "Multifactor": {
+    "Historical": [
+      {"title": "Waiting for a phone approval that never arrives", "symptom": "The sign-in page tells me to approve on my phone, but no approval notification arrives."},
+      {"title": "No second-step sign-in prompt on phone", "symptom": "I reach the phone approval step and have nothing on the phone to respond to."},
+      {"title": "Approval request is not visible to the user", "symptom": "The login screen remains at the approval step while the user reports no incoming approval prompt."},
+      {"title": "Cannot finish sign-in without the missing notification", "symptom": "My sign-in is waiting for an approval notification that I have not received."},
+      {"title": "Phone stays silent during login approval", "symptom": "The computer says to check my phone, but there is no sign-in request showing up."}
+    ],
+    "Validation": [
+      {"title": "Approval stage waits with no request to accept", "symptom": "At the extra verification step, the screen waits for approval and I cannot see a request to accept."},
+      {"title": "Sign-in approval notification is absent", "symptom": "No approval notification is received while the sign-in page is waiting for the phone response."},
+      {"title": "Nothing arrives after the approve-on-phone message", "symptom": "I get the message to approve my login on the phone, then wait with no notification coming through."}
+    ],
+    "Test": [
+      {"title": "Phone verification leaves me waiting", "symptom": "The login stops at phone approval, and the prompt I am supposed to approve never appears."},
+      {"title": "No visible approval event during authentication", "symptom": "The authentication screen requests user approval, but the expected phone prompt is not visible."},
+      {"title": "Missing approval message prevents access", "symptom": "I cannot complete the login because there is still no approval message on my phone."},
+      {"title": "Second factor screen has no corresponding prompt", "symptom": "The second factor screen is waiting for a response, with no corresponding approval prompt received by the user."},
+      {"title": "Computer asks for phone approval but nothing comes through", "symptom": "My computer is waiting for me to approve the sign-in on my phone, and I have not received anything to tap."}
+    ],
+    "unseen_cause": "Upstream push delivery service outage",
+    "unseen_detail": "The reporter waited at the approval screen until the sign-in attempt ended."
+  },
+  "Entitlements": {
+    "Historical": [
+      {"title": "Required workspace is missing from my list", "symptom": "I can sign in, but the workspace I need is not among the choices shown to me."},
+      {"title": "Cannot see the team work area", "symptom": "The team work area does not appear when I open my list of available workspaces."},
+      {"title": "Workspace selection omits the requested area", "symptom": "The signed-in user cannot find the requested workspace in the available workspace list."},
+      {"title": "Project space has disappeared from view", "symptom": "I have reached the workspace picker, but the project space I am looking for is absent."},
+      {"title": "Signed in without the workspace I need", "symptom": "My account opens normally, then I cannot find the required work area anywhere in the selection list."}
+    ],
+    "Validation": [
+      {"title": "Work area unavailable in the selector", "symptom": "The workspace selector loads without an entry for the work area the user needs."},
+      {"title": "Team workspace does not show after login", "symptom": "After logging in, I do not see the team workspace I was expecting to select."},
+      {"title": "Missing workspace choice blocks a task", "symptom": "I am ready to begin my task, but its workspace is not offered in the list."}
+    ],
+    "Test": [
+      {"title": "Expected workspace cannot be selected", "symptom": "The expected workspace is absent from the available choices, so the user cannot select it."},
+      {"title": "No entry for my work area", "symptom": "I have looked through the workspace list and there is no entry for the area I need today."},
+      {"title": "Workspaces load but the requested one is absent", "symptom": "The workspace list is displayed, although the requested workspace does not appear in it."},
+      {"title": "Unable to find the project workspace after signing in", "symptom": "Sign-in takes me to the workspace screen, where I cannot find the project workspace I need."},
+      {"title": "Required team area missing from available spaces", "symptom": "I can view the available spaces, but the required team area is not shown as a choice."}
+    ],
+    "unseen_cause": "Workspace visibility index update backlog",
+    "unseen_detail": "The reporter reached the workspace selection screen before noticing the missing entry."
+  },
+  "Mail sync": {
+    "Historical": [
+      {"title": "Inbox is no longer showing recent messages", "symptom": "My inbox still shows the same messages even though I am expecting newer mail."},
+      {"title": "Mail view has stopped updating", "symptom": "The mail window stays unchanged and recent incoming messages are not appearing."},
+      {"title": "Incoming mail is absent from the displayed inbox", "symptom": "The displayed inbox does not include newly received messages during the user's session."},
+      {"title": "New mail never appears in my open inbox", "symptom": "I have been waiting for incoming mail, but the inbox has not changed since I opened it."},
+      {"title": "Inbox contents remain behind current mail", "symptom": "Recent messages are missing from the inbox view while older messages remain visible."}
+    ],
+    "Validation": [
+      {"title": "Inbox remains stuck on earlier messages", "symptom": "The messages shown in my inbox are from earlier and the new ones I need have not appeared."},
+      {"title": "Message list does not advance as mail arrives", "symptom": "The inbox message list remains unchanged instead of displaying incoming mail."},
+      {"title": "Waiting for mail that is not showing up", "symptom": "I keep looking at my open inbox, but it is not displaying any of the recent mail I am expecting."}
+    ],
+    "Test": [
+      {"title": "Recent emails missing from the mail window", "symptom": "The mail window shows my older emails but is not bringing in the recent messages."},
+      {"title": "Displayed inbox fails to reflect incoming messages", "symptom": "Incoming messages are not reflected in the visible inbox during this session."},
+      {"title": "Inbox looks frozen at the start of the day", "symptom": "My inbox looks exactly as it did when I started work, with no later messages appearing."},
+      {"title": "Mail list is not keeping up", "symptom": "The current mail list does not show the latest incoming messages the user is waiting for."},
+      {"title": "New messages are missing while old mail stays visible", "symptom": "I can read the messages already in the inbox, but fresh messages are not turning up there."}
+    ],
+    "unseen_cause": "Mailbox synchronization cursor sequence mismatch",
+    "unseen_detail": "The reporter left the inbox open while waiting for a message about an afternoon task."
+  },
+  "Calendar": {
+    "Historical": [
+      {"title": "Meeting appears at a different time than expected", "symptom": "The meeting is on my calendar, but its displayed start time is different from the time I was given."},
+      {"title": "Calendar puts an appointment at the wrong hour", "symptom": "An appointment appears at the wrong hour in my calendar view."},
+      {"title": "Displayed event time does not match the invitation", "symptom": "The event's displayed start time does not match the time shown in the meeting invitation."},
+      {"title": "Unsure which time to join the meeting", "symptom": "My calendar shows the meeting at a different time from the one I expected to attend."},
+      {"title": "Meeting slot is showing a time discrepancy", "symptom": "The meeting slot has a displayed time that differs from the communicated start time."}
+    ],
+    "Validation": [
+      {"title": "Appointment time is not displayed as expected", "symptom": "I see the appointment on my calendar, but it is listed for a different hour than expected."},
+      {"title": "Calendar start time differs from meeting details", "symptom": "The calendar entry's visible start time differs from the start time provided in the meeting details."},
+      {"title": "Meeting shows up in an unexpected time slot", "symptom": "The meeting I need to join has appeared in a time slot that does not match the time I was told."}
+    ],
+    "Test": [
+      {"title": "Calendar has a conflicting time for a meeting", "symptom": "The time displayed for the meeting conflicts with the scheduled time the user received."},
+      {"title": "Appointment looks shifted on my calendar", "symptom": "The appointment is present, but I see it at a different hour from the one I expected."},
+      {"title": "Meeting hour differs in the calendar view", "symptom": "The calendar view displays a different hour for the meeting than the supplied meeting information."},
+      {"title": "Event is visible but its timing looks wrong", "symptom": "I found the event in my calendar and its start time is not the one I had for it."},
+      {"title": "Calendar timing does not agree with the invite", "symptom": "The meeting's time on my calendar does not agree with the time in the invite I received."}
+    ],
+    "unseen_cause": "Malformed UTC offset in the organizer's invitation data",
+    "unseen_detail": "The reporter noticed the time difference while reviewing the day's upcoming meetings."
+  },
+  "File sharing": {
+    "Historical": [
+      {"title": "Shared document link will not open", "symptom": "A colleague sent me a document link, but following it does not open the document."},
+      {"title": "Cannot view a file someone shared with me", "symptom": "I select the shared file link and get a message that the file is unavailable."},
+      {"title": "Document access fails through a shared link", "symptom": "Opening the supplied sharing link fails to display the requested document."},
+      {"title": "Colleague's file link stops before the document", "symptom": "The link from my colleague opens a page, but I cannot get into the document itself."},
+      {"title": "Unable to open the shared attachment link", "symptom": "I have a link to a shared document and cannot view its contents when I follow it."}
+    ],
+    "Validation": [
+      {"title": "Shared file is inaccessible from the provided link", "symptom": "The provided document link leads to an unavailable notice rather than the file contents."},
+      {"title": "Document link does not let me reach the file", "symptom": "I am trying to open a document sent by a teammate, but its link does not let me reach it."},
+      {"title": "Cannot read the document behind the sharing link", "symptom": "Following the sharing link does not give the user access to read the document."}
+    ],
+    "Test": [
+      {"title": "Teammate's document cannot be opened from their link", "symptom": "The document a teammate linked to will not open when I select the link they sent."},
+      {"title": "Shared document request returns an access notice", "symptom": "The shared document request ends with a notice that the document cannot be accessed."},
+      {"title": "File link lands on a page without the file", "symptom": "I follow the link I was given for a shared file and end up unable to see the file."},
+      {"title": "Shared link fails to display document contents", "symptom": "The user cannot display the document contents through the supplied shared link."},
+      {"title": "Unable to reach a colleague's shared document", "symptom": "The document link in my colleague's message will not take me to a document I can open."}
+    ],
+    "unseen_cause": "Shared object held by an automated content quarantine",
+    "unseen_detail": "The reporter encountered the access notice when opening a document needed for a review."
+  },
+  "Printing": {
+    "Historical": [
+      {"title": "Print request sits there without producing pages", "symptom": "I sent the document to print, but the job stays in the list and no pages come out."},
+      {"title": "Printer is not producing my queued document", "symptom": "My document appears in the print queue and remains there without printing."},
+      {"title": "Submitted print job remains pending", "symptom": "The submitted job remains pending in the queue with no physical output reported."},
+      {"title": "Nothing comes out after I press print", "symptom": "The print request appears to be accepted, but I am still waiting for any pages."},
+      {"title": "Document stays waiting in the printer list", "symptom": "The document is listed as waiting to print and has not produced any sheets."}
+    ],
+    "Validation": [
+      {"title": "Accepted print request has no output", "symptom": "The system accepts the print request, but the user receives no printed pages."},
+      {"title": "My pages are still stuck waiting to print", "symptom": "I can see my document waiting in the print list, and nothing has reached the output tray."},
+      {"title": "Print queue retains a job without completing it", "symptom": "The print queue continues to display the submitted job without producing the document."}
+    ],
+    "Test": [
+      {"title": "Queued pages never reach the output tray", "symptom": "The job is visible in the queue, but no printed pages reach the output tray."},
+      {"title": "Print command finishes with nothing on paper", "symptom": "I send my document to the printer and see it waiting, but nothing is coming out on paper."},
+      {"title": "Document remains pending after print submission", "symptom": "The submitted document remains pending and the user reports no hard-copy output."},
+      {"title": "Waiting for a printout that does not appear", "symptom": "My print request went through, but the document is still waiting and I have not received a printout."},
+      {"title": "No pages from a job visible in the print list", "symptom": "The print list shows the document as outstanding while the printer produces no pages for it."}
+    ],
+    "unseen_cause": "Print spooler rendering service crashed",
+    "unseen_detail": "The reporter checked for the printed document after submitting a routine handout."
+  }
+}

@@ -1,55 +1,38 @@
-# Evaluation report
+# Evaluation report — balanced synthetic v2
 
-Measured locally on the supplied synthetic dataset. No live OpenAI/embedding calls or hosted performance tests were performed.
+Measured locally on 2026-12-11 using the revised corpus and memory lexical retrieval. No live OpenAI, embedding, PostgreSQL, or hosted quality measurement was run for v2. Historical v1 results are preserved in [evaluation-report-v1.md](evaluation-report-v1.md) and `eval/hosted/`.
 
-The fixed policy is validated before test scoring; its code-and-corpus checksum is stored in every report. Scores below are for Normal-access inputs only. Restricted inputs are excluded rather than exposing their evidence.
+| Split | Normal-access queries | Subcategory macro-F1 | Priority accuracy | Duplicate Recall@5 | Root-cause Recall@5 | Recommendation abstention |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Validation | 95 | 0.958 | 1.000 | 0.901 | 0.689 | 0.463 |
+| Test | 176 | 0.942 | 1.000 | 0.822 | 0.747 | 0.500 |
 
-| Mode / split | Scored queries | Subcategory macro-F1 | Naive Bayes macro-F1 | Priority accuracy | Duplicate Recall@5 | Root-cause Recall@5 | Abstention |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| validation | 95 | 1.000 | 1.000 | 1.000 | 0.980 | 0.687 | 0.453 |
-| test | 171 | 0.994 | 0.994 | 1.000 | 0.954 | 0.629 | 0.456 |
-| validation-postgres | 95 | 1.000 | 1.000 | 1.000 | 0.914 | 0.627 | 0.453 |
-| test-postgres | 171 | 0.994 | 0.994 | 1.000 | 0.908 | 0.550 | 0.456 |
+## Interpretation
 
-## What was measured
+- Complete splits remain balanced by subcategory and priority. Normal-access scoring excludes 5 Validation and 24 Test rows; this filtered cohort is not perfectly balanced.
+- Test category macro-F1 is 0.994. Subcategory performance is lower because independent split wording and shared applications remove easy shortcuts. Scores on different dataset versions are not a controlled model comparison.
+- The local Naive Bayes baseline and offline hybrid route share predictions here. Application-only subcategory lookup scores 15% on Validation and 8.5% on Test, compared with 100% on both v1 splits.
+- Every classification requires review: no threshold met the unchanged validation reliability criterion. Zero automatically accepted mistakes is not evidence of perfect accuracy because zero classifications were accepted.
+- Calibration still uses 912 visible historical tickets and 57 later Normal validation cases. Annotation availability timestamps are assumed, not observed. Threshold selection and bin fitting share the same small validation subset.
+- Duplicate metrics cover 38 Test queries with eligible historical positives. Hit@5 and MRR@5 are both 1.000. A known-incident follow-up is not independent new-outage generalization.
+- Root-cause metrics cover 136 Test queries with eligible positives; 40 have none. Eligibility requires matching workspace/environment, access, and time. The application redesign changes this denominator, so do not attribute the change in recall solely to retrieval quality.
+- Every emitted step has an exact citation (rate 1.000). This establishes source matching, not correctness or operational usefulness.
 
-- Training: only Normal, Historical, Resolved records. Fitting at each query time excludes future-resolved history. Local confidence uses 57 later validation labels and is unavailable before the final calibration timestamp. Test labels and reviewer keys never enter prediction.
-- Retrieval: strict duplicate relevance uses the supplied nonempty duplicate group; broader similarity uses root-cause identity. Both require authorized history available at intake and matching application/environment.
-- PostgreSQL test duplicate metrics cover 38 queries with positives; 133 have no eligible positive. Recall@5 is retrieved positives divided by all eligible positives; it is not Hit@5.
-- PostgreSQL test duplicate Hit@5: 1.000; MRR@5: 1.000. Root-cause similarity has 168 queries with positives and 3 without.
-- Every emitted step in these runs has an exact source excerpt (citation rate 1.000). This checks traceability, not operational usefulness.
-- PostgreSQL full-text and memory token matching are different baselines. Their results are reported separately. The optional vector SQL path is integration-tested with a synthetic unit vector; this is not an embedding-quality evaluation.
-- Validation excludes 5 Restricted queries; test excludes 29. No restricted source is shown to the public-demo analyst.
-
-## PostgreSQL test scenario slices
+## Test scenario slices
 
 | Primary scenario | Queries | Recommendation abstention |
 | --- | ---: | ---: |
 | clarification needed | 18 | 1.000 |
-| failed prior attempt | 18 | 0.278 |
+| failed prior attempt | 18 | 0.444 |
 | knowledge gap | 7 | 1.000 |
-| known incident follow-up | 38 | 0.395 |
-| routine | 87 | 0.345 |
-| unseen cause | 3 | 1.000 |
+| known incident follow-up | 38 | 0.421 |
+| routine | 75 | 0.253 |
+| unseen cause | 20 | 1.000 |
 
-## Hybrid classification
+All 20 unseen-cause queries withhold resolution recommendations; this is a small authored challenge suite, not an independent safety guarantee. Failed-prior-attempt and routine cases still require human assessment: emitting or withholding a path alone is not a usefulness score.
 
-The classifier trains on 912 visible historical records when all history is available. A five-bin empirical confidence policy and a routing threshold are fitted using 57 Normal validation tickets created after the final historical resolution. Earlier tickets use only their available history and receive uncalibrated probabilities. The replay assumes validation labels were available by the final validation timestamp; their actual annotation timestamps are not supplied.
+## Reproduction and limits
 
-PostgreSQL test: category macro-F1 0.994; subcategory macro-F1 0.994; classification review rate 23.4%. Of 131 locally supported predictions, 0 were incorrect. This is a descriptive result on reused synthetic test data, not a prospective accuracy guarantee.
+Run `python -m backend.scripts.calibrate_classifier`, then `python -m backend.scripts.evaluate --split validation`, then `python -m backend.scripts.evaluate --split test`. Outputs are in `eval/synthetic-v2/`. Each report records the dataset version, manifest hash, policy/corpus hash, per-case results and exclusions. Test scoring requires a matching validation fingerprint; the fingerprint includes the raw-data manifest.
 
-OpenAI was disabled for these runs. Local and hybrid routing therefore share predictions; uncertain cases remain flagged for analyst review. Live OpenAI-only and hybrid comparisons require explicit paid evaluation and have not been measured. Confidence-bin statistics (separated by confidence type), error cases, routes and token usage are included in the JSON artifacts.
-
-- Observed classification error: `INC0101161` expected `Entitlements`, predicted `Issue tracking`.
-
-Known-incident follow-ups intentionally share event identity with history; that slice is not a measure of generalization to new outages. The unseen-cause slice has only three Normal-access cases and is too small for broad claims.
-
-## Limitations and MTTR
-
-The inputs are templated and their application names strongly identify subcategories. High classification scores are not evidence of enterprise readiness. Diagnostic follow-up answers from the reviewer key are never silently supplied to the predictor. Some applicable scenarios still abstain when lexical retrieval or version evidence is insufficient.
-
-Live OpenAI accuracy, production confidence calibration, multilingual quality, external load and hosted latency remain unmeasured. A fresh independently labelled challenge set is still needed. No end-to-end latency claim is made from the local analysis timers. An analyst must judge usefulness and permissions before applying any step.
-
-Historical handling modes and timestamps are simulated and deliberately do not encode an AI speed benefit. Runtime MTTR uses separately verified events in each session, separates simulated from observed outcomes, and reports unresolved counts. A real counterbalanced analyst exercise is needed to estimate productivity savings.
-
-Reproduce with `python -m backend.scripts.evaluate --split validation`, then `--split test`. For the hosted retrieval implementation, set a seeded `DATABASE_URL` and add `--postgres` to both commands. The JSON files in `eval/hosted/` contain per-query results, denominator counts and policy checksums.
+The [dataset improvement report](dataset-v2-report.md) documents the data contract, quality checks and reproduction. Exact-string separation does not eliminate semantic/template dependence. All examples, labels, source approvals and lifecycle timings are synthetic; test content was authored and inspected during development. No real analyst feedback, verified enterprise resolution, or manual-versus-assisted MTTR improvement has been measured. Live-model accuracy, production confidence, multilingual quality and v2 PostgreSQL behavior remain unmeasured.

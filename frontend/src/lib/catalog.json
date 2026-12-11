@@ -1,22 +1,6 @@
 [
-  "Access Hub",
-  "Analytics Hub",
-  "Authenticator",
-  "Build Console",
-  "Campus Wi-Fi",
-  "Corporate DNS",
-  "Device Center",
-  "ERP Reports",
-  "Expense Desk",
-  "File Vault",
-  "Identity Portal",
-  "Jira",
-  "Job Console",
-  "Meeting Client",
-  "Outlook",
-  "Payroll Portal",
-  "Print Center",
-  "Team Calendar",
-  "Team Drive",
-  "VPN Client"
+  "Corporate Workspace",
+  "Engineering Workspace",
+  "Finance Workspace",
+  "Operations Workspace"
 ]
