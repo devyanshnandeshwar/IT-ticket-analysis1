@@ -9,6 +9,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from .baseline import TextBaseline
+from .diagnostics import DiagnosticCheck, Scope, ticket_has_excerpt
 from .features import intake_text
 from .privacy import clean
 from .priority import PrioritySignals
@@ -33,6 +34,8 @@ class ModelDecision(BaseModel):
     missing_information: list[str] = Field(max_length=3)
     explanation: str = Field(max_length=500)
     priority_signals: PrioritySignals | None = None
+    scope: Scope | None = None
+    diagnostic_checks: list[DiagnosticCheck] = Field(default_factory=list, max_length=5)
 
 
 class BudgetExceeded(Exception):
@@ -142,7 +145,7 @@ class HybridClassifier:
                 return (bucket['correct'] + 1) / (bucket['count'] + 2)
         return None
 
-    def classify(self, ticket, hits, cutoff, provider=None):
+    def classify(self, ticket, hits, cutoff, provider=None, diagnostic_candidates=()):
         ticket = clean(ticket)
         local = self.local(ticket, cutoff)
         top = local['scores'][0] if local['scores'] else None
@@ -221,7 +224,7 @@ class HybridClassifier:
         result['mode'] = self.mode
         if (
             not result['requires_review'] and self.mode != 'openai'
-            and ticket.get('impact') and ticket.get('urgency')
+            and ticket.get('impact') and ticket.get('urgency') and not diagnostic_candidates
         ):
             return result
         if (
@@ -235,31 +238,44 @@ class HybridClassifier:
         result['automatic_accepted'] = False
         raw = None
         try:
+            checks = {h['id']: h for h in diagnostic_candidates[:5]}
+            # Keep diagnostic cards in context even when many historical tickets ranked higher.
+            prompt_sources = {h['id']: h for h in [*checks.values(), *sources[:5]]}
             raw = provider.classify(
-                ticket, sources[:5], self.taxonomy, self.store.reserve_classification_tokens
+                ticket, list(prompt_sources.values()), self.taxonomy, self.store.reserve_classification_tokens
             )
             decision = ModelDecision.model_validate(
                 {k: v for k, v in raw.items() if k not in ('model', 'usage')}
             )
+            # Priority and diagnostic checks have their own evidence rules and survive a rejected category.
+            result.update(
+                provider_model=raw['model'],
+                priority_signals=decision.priority_signals.model_dump() if decision.priority_signals else None,
+                diagnostic_checks=[check.model_dump() for check in decision.diagnostic_checks if check.source_id in checks],
+            )
+            grounded = ticket_has_excerpt(ticket, decision.ticket_excerpt)
+            if decision.scope in ('needs_information', 'invalid_request') or grounded:
+                result['scope'] = decision.scope
             unknown = (decision.category, decision.subcategory) == ('unknown', 'unknown')
             if not unknown and not valid_label(decision.category, decision.subcategory):
+                result['validation_issue'] = 'taxonomy_pair'
                 raise ValueError('Invalid taxonomy pair')
-            by_id = {h['id']: h for h in sources[:5]}
             if any(
-                ref not in by_id
-                or (by_id[ref]['category'], by_id[ref]['subcategory'])
+                ref not in prompt_sources
+                or (prompt_sources[ref]['category'], prompt_sources[ref]['subcategory'])
                 != (decision.category, decision.subcategory)
                 for ref in decision.evidence_ids
             ):
+                result['validation_issue'] = 'citation_reference'
                 raise ValueError('Invalid evidence reference')
-            text = ' '.join(
-                ticket.get(k, '') or '' for k in ('title', 'description', 'business_context')
-            )
-            if decision.ticket_excerpt and decision.ticket_excerpt not in text:
+            if decision.ticket_excerpt and not grounded:
+                result['validation_issue'] = 'classification_excerpt'
                 raise ValueError('Excerpt not found in ticket')
-            if not unknown and not decision.evidence_ids and not decision.ticket_excerpt:
+            if not unknown and not decision.evidence_ids and not grounded:
+                result['validation_issue'] = 'missing_classification_evidence'
                 raise ValueError('Classification requires cited input or evidence')
             if unknown and not decision.needs_clarification:
+                result['validation_issue'] = 'unqualified_unknown'
                 raise ValueError('Unknown classification requires clarification')
             result.update(
                 category=decision.category,
@@ -278,9 +294,6 @@ class HybridClassifier:
                 missing_information=decision.missing_information,
                 basis=decision.explanation,
                 calibration_sha256=None,
-                priority_signals=(
-                    decision.priority_signals.model_dump() if decision.priority_signals else None
-                ),
             )
             if decision.needs_clarification:
                 result['routing_reason'] = 'needs_clarification'
@@ -290,8 +303,10 @@ class HybridClassifier:
             result['routing_reason'] = 'budget_exhausted'
         except (ValueError, TypeError, KeyError):
             result['routing_reason'] = 'provider_invalid_response'
-        except Exception:
-            result['routing_reason'] = 'provider_unavailable'
+            result.setdefault('validation_issue', 'response_format')
+        except Exception as exc:
+            result['routing_reason'] = ('provider_rate_limited' if getattr(exc, 'status_code', None) == 429
+                                        else 'provider_unavailable')
         if isinstance(raw, dict):
             result['usage'] = raw.get('usage')
-        return result
+        return clean(result)

@@ -40,7 +40,7 @@ def test_structured_request_is_bounded_and_usage_is_recorded(monkeypatch):
     store = MemoryStore(sources=[])
     result = provider.classify({'description': 'VPN connection failed', 'business_context': 'A team is blocked.', 'root_cause_id': 'gold-secret'}, [], load_taxonomy(), store.reserve_classification_tokens)
     payload = requests[0]
-    assert payload['max_output_tokens'] == 800
+    assert payload['max_output_tokens'] == 1200
     assert payload['store'] is False
     assert payload['text']['format']['strict'] is True
     assert 'gold-secret' not in json.dumps(payload)

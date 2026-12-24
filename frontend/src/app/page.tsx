@@ -31,6 +31,15 @@ import {
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import applications from "@/lib/catalog.json";
+import taxonomy from "../../../backend/data/taxonomy.json";
+
+const supportTopics = taxonomy.labels.reduce<Record<string, string[]>>(
+  (topics, { category, subcategory }) => {
+    (topics[category] ??= []).push(subcategory);
+    return topics;
+  },
+  {},
+);
 
 type View = "queue" | "new" | "knowledge" | "metrics";
 const views = [
@@ -94,6 +103,9 @@ export default function Home() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selected, setSelected] = useState<Ticket | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const needsIntakeDetails =
+    analysis?.scope === "invalid_request" ||
+    analysis?.scope === "needs_information";
   const [runs, setRuns] = useState<Analysis[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [simulated, setSimulated] = useState(true);
@@ -544,6 +556,30 @@ export default function Home() {
                         Only the title and description are required.
                       </p>
                     </div>
+                    <section
+                      aria-labelledby="supported-categories"
+                      className="rounded-lg border bg-muted/30 p-4"
+                    >
+                      <h3 id="supported-categories" className="font-semibold">
+                        Supported IT categories
+                      </h3>
+                      <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                        {Object.entries(supportTopics).map(
+                          ([category, topics]) => (
+                            <div key={category}>
+                              <dt className="font-medium">{category}</dt>
+                              <dd className="text-muted-foreground">
+                                {topics.join(", ")}
+                              </dd>
+                            </div>
+                          ),
+                        )}
+                      </dl>
+                      <p className="mt-3 text-xs text-muted-foreground">
+                        Recommendations require applicable, approved guidance.
+                        Payroll evidence is restricted in this demo.
+                      </p>
+                    </section>
                     <Field id="title" label="Ticket title">
                       <Input
                         id="title"
@@ -982,7 +1018,25 @@ export default function Home() {
                                 </select>
                               </div>
                             )}
-                            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                            {analysis.scope_message && (
+                              <div
+                                role="status"
+                                className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm"
+                              >
+                                <p className="font-semibold">
+                                  {analysis.disposition === "unsupported"
+                                    ? "Unsupported request"
+                                    : "More details needed"}
+                                </p>
+                                <p className="mt-1">{analysis.scope_message}</p>
+                              </div>
+                            )}
+                            <div
+                              className={cn(
+                                "mt-5 gap-4 sm:grid-cols-3",
+                                needsIntakeDetails ? "hidden" : "grid",
+                              )}
+                            >
                               <div>
                                 <p className="eyebrow">Category</p>
                                 <p className="mt-2 font-semibold">
@@ -1043,7 +1097,10 @@ export default function Home() {
                                 </p>
                               </div>
                             </div>
-                            <div className="mt-4 rounded-md bg-muted p-3 text-sm">
+                            <div
+                              hidden={needsIntakeDetails}
+                              className="mt-4 rounded-md bg-muted p-3 text-sm"
+                            >
                               <p className="font-medium">
                                 {analysis.classification.requires_review ===
                                 false
@@ -1052,7 +1109,7 @@ export default function Home() {
                               </p>
                               <p className="mt-1 text-xs text-muted-foreground">
                                 {analysis.classification.route === "openai"
-                                  ? "OpenAI classification"
+                                  ? "Model-assisted classification"
                                   : analysis.classification.route === "local"
                                     ? "Local text classifier"
                                     : "Retrieved evidence"}
@@ -1089,22 +1146,26 @@ export default function Home() {
                                 </p>
                               )}
                             </div>
-                            {token && (
+                            {token && !needsIntakeDetails && (
                               <ClassificationReview
                                 key={analysis.id}
                                 analysis={analysis}
                                 token={token}
                               />
                             )}
-                            {feedbackControls(
-                              "classification",
-                              "classification",
-                            )}
-                            <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
+                            {!needsIntakeDetails &&
+                              feedbackControls(
+                                "classification",
+                                "classification",
+                              )}
+                            <p
+                              hidden={needsIntakeDetails}
+                              className="mt-4 border-t pt-3 text-xs text-muted-foreground"
+                            >
                               {analysis.provider} · {analysis.retrieval_mode} ·
                               human review required
                             </p>
-                            {analysis.degraded && (
+                            {analysis.degraded && !needsIntakeDetails && (
                               <p className="mt-2 text-xs text-amber-800">
                                 Extractive mode: showing source steps without a
                                 successful model response.
@@ -1183,7 +1244,10 @@ export default function Home() {
                               </ul>
                             </section>
                           )}
-                          <section className="panel p-6">
+                          <section
+                            hidden={!!analysis.scope_message}
+                            className="panel p-6"
+                          >
                             <h3 className="font-semibold">
                               Suggested resolution paths
                             </h3>
@@ -1242,7 +1306,10 @@ export default function Home() {
                               ))
                             )}
                           </section>
-                          <section className="panel p-6">
+                          <section
+                            hidden={!!analysis.scope_message}
+                            className="panel p-6"
+                          >
                             <h3 className="mb-4 font-semibold">
                               Retrieved evidence
                             </h3>
