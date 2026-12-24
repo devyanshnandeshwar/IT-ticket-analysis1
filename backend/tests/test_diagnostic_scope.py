@@ -117,3 +117,21 @@ def test_assisted_api_abstains_on_vague_intake_with_provider_offline(text):
         assert result['classification']['category'] == 'unknown'
         assert result['classification']['priority'] is None
         assert not (result['kb_matches'] or result['ticket_matches'] or result['resolution_paths'])
+
+
+@pytest.mark.parametrize(('description', 'expected'), [
+    ('Others cannot hear my microphone. The OS privacy panel lists access as denied.', True),
+    ('Others cannot hear my microphone. The OS privacy panel lists access as denied. That statement is false.', False),
+])
+def test_denied_permission_is_a_diagnostic_fact_unless_the_reporter_retracts_it(description, expected):
+    article = source(
+        category='Endpoint', subcategory='Audio', application='Meetings',
+        title='Enable microphone access', text='Others cannot hear the microphone',
+        diagnostic_clue='the OS privacy panel lists access as denied',
+        diagnostic_question='Does the OS privacy panel list access as denied?',
+        steps=['Allow microphone access for the approved meeting client.'],
+    )
+    result = Analyzer(MemoryStore(sources=[article])).analyze(
+        {'description': description, 'application': 'Meetings', 'environment': 'prod'}, {}, NOW,
+    )
+    assert bool(result['resolution_paths']) is expected

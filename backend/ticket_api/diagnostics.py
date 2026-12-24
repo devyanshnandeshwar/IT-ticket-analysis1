@@ -71,12 +71,14 @@ def literal_diagnostic(source, query):
         if clue not in line:
             continue
         following = lines[index + 1] if index + 1 < len(lines) else ''
-        if _REPORTED.search(line):
+        # A negative word inside the condition can confirm it, as with access being denied.
+        framing = line.replace(clue, ' ')
+        if _REPORTED.search(framing):
             return 'contradicted'
-        if line.endswith('?') or _TENTATIVE.search(line):
+        if line.endswith('?') or _TENTATIVE.search(framing):
             result = 'unclear'
             continue
-        if _UNCERTAIN.search(line):
+        if _UNCERTAIN.search(framing):
             return 'contradicted'
         if _CORRECTION.match(following) and _UNCERTAIN.search(following):
             return 'contradicted'
