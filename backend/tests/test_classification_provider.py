@@ -50,6 +50,7 @@ def test_structured_request_is_bounded_and_usage_is_recorded(monkeypatch):
     assert 'diagnostic_checks' not in schema['properties']
     assert 'DiagnosticCheck' not in schema['$defs']
     assert schema['$defs']['PrioritySignals']['required'] == ['impact', 'urgency']
+    assert schema['$defs']['PrioritySignal']['required'] == ['level', 'fact_index']
     assert json.loads(payload['input'][1]['content'])['ticket_facts']['2'] == 'A team is blocked.'
     assert result['usage']['input_tokens'] == 100
     assert result['usage']['reserved_tokens'] > 160
@@ -105,11 +106,17 @@ def test_structured_diagnostics_require_a_decision_for_each_candidate(monkeypatc
             'KB-VPN': {'status': 'confirmed', 'fact_index': 1},
             'KB-ANOTHER': {'status': 'irrelevant', 'fact_index': None},
         }
+        decision['priority_signals'] = {
+            'impact': {'level': 'medium', 'fact_index': 2},
+            'urgency': {'level': 'low', 'fact_index': 999},
+        }
         output['text'] = json.dumps(decision)
         return httpx.Response(200, json=response)
 
     provider = configured(monkeypatch, handler)
     evidence = [source(assess_diagnostic=True), source(id='KB-ANOTHER', assess_diagnostic=True)]
-    result = provider.classify({'description': 'VPN connection failed.'}, evidence,
+    result = provider.classify({'description': 'VPN connection failed.', 'business_context': 'One team is blocked.'}, evidence,
                                load_taxonomy(), lambda *args: True)
     assert result['diagnostic_checks']['KB-VPN']['fact_index'] == 1
+    assert result['priority_signals']['impact']['ticket_excerpt'] == 'One team is blocked.'
+    assert result['priority_signals']['urgency'] is None
