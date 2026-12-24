@@ -181,3 +181,23 @@ def test_provider_failure_leaves_priority_unknown_and_requests_facts():
     ).json()
     assert analysis['classification']['priority'] is None
     assert analysis['classification']['priority_assessment']['requires_review'] is True
+
+
+
+@pytest.mark.parametrize('urgency_fact', [
+    'Three colleagues on the team report this.',
+    'Sign-in goes in circles in the normal browser.',
+    'Timing and workarounds have not been reported.',
+])
+def test_a_symptom_or_unknown_timing_cannot_evidence_urgency(urgency_fact):
+    impact_fact = 'Only my account is affected.'
+    result = assess_priority(
+        {'description': urgency_fact, 'business_context': impact_fact},
+        {
+            'impact': {'level': 'low', 'ticket_excerpt': impact_fact},
+            'urgency': {'level': 'high', 'ticket_excerpt': urgency_fact},
+        },
+    )
+    assert result['impact'] == 'low'
+    assert result['urgency'] is None
+    assert result['priority'] is None
