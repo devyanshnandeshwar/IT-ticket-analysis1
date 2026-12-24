@@ -287,3 +287,36 @@ test("minimal intake needs no severity input and context can confirm priority la
     ),
   ).toBeVisible();
 });
+
+test("ticket intake shows supported categories and vague analysis withholds advice", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start demo session" }).click();
+  await page.getByRole("button", { name: "New ticket", exact: true }).click();
+  const topics = page.getByRole("region", { name: "Supported IT categories" });
+  await expect(topics).toBeVisible();
+  await expect(
+    topics.getByText("VPN, Wireless, Name resolution"),
+  ).toBeVisible();
+  await expect(
+    topics.getByText("Payroll evidence is restricted", { exact: false }),
+  ).toBeVisible();
+  await page.getByLabel("Ticket title").fill("My computer cant eat pizza");
+  await page.getByLabel("Description and symptoms").fill("It can’t eat pizza.");
+  await page
+    .getByRole("button", { name: "Create ticket", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Analyze ticket", exact: true })
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "More details needed" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Suggested resolution paths" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Retrieved evidence" }),
+  ).toHaveCount(0);
+});

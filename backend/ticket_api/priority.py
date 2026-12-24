@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .diagnostics import ticket_has_excerpt
 from .privacy import clean
 
 LEVELS = ('high', 'medium', 'low')
@@ -39,7 +40,6 @@ def assess_priority(ticket, signals=None):
     interprets current facts with retrieved context; the server applies the matrix.
     """
     ticket = clean(ticket)
-    text = '\n'.join(ticket.get(k, '') or '' for k in ('title', 'description', 'business_context'))
     values, sources, excerpts, questions = {}, {}, {}, []
     for field in QUESTIONS:
         value = ticket.get(field)
@@ -54,7 +54,7 @@ def assess_priority(ticket, signals=None):
                     parsed = PrioritySignal.model_validate(signal)
                 except (ValueError, TypeError):
                     parsed = None
-                if parsed and parsed.ticket_excerpt.strip() and parsed.ticket_excerpt in text:
+                if parsed and ticket_has_excerpt(ticket, parsed.ticket_excerpt):
                     value, excerpt, source = parsed.level, parsed.ticket_excerpt, 'rag_suggestion'
         if value is None:
             questions.append(QUESTIONS[field])

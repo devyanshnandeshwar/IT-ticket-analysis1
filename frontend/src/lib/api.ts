@@ -85,6 +85,9 @@ export type Analysis = {
   diagnostics: { source_id: string; question: string }[];
   warnings: string[];
   disposition: string;
+  scope?:
+    "supported" | "needs_information" | "out_of_scope" | "invalid_request";
+  scope_message?: string | null;
   retrieval_mode: string;
   provider: string;
   degraded: boolean;

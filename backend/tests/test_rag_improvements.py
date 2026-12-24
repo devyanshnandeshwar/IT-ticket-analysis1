@@ -83,7 +83,7 @@ def test_uncertain_or_denied_clue_never_authorizes_semantic_procedure(descriptio
     result=Analyzer(SemanticStore(sources=[])).analyze(
         {'description':description,'application':'VPN','environment':'prod'}, {},NOW)
     assert not result['resolution_paths']
-    assert result['diagnostics']
+    assert bool(result['diagnostics']) == ('is false' not in description)
 
 
 def test_lexical_tuned_policy_does_not_implicitly_enable_fused_mode(monkeypatch):
