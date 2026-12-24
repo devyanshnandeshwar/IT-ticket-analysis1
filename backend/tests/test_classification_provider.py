@@ -48,7 +48,7 @@ def test_structured_request_is_bounded_and_usage_is_recorded(monkeypatch):
     schema = payload['text']['format']['schema']
     assert set(schema['required']) == set(schema['properties'])
     assert schema['$defs']['PrioritySignals']['required'] == ['impact', 'urgency']
-    assert json.loads(payload['input'][1]['content'])['ticket']['business_context'] == 'A team is blocked.'
+    assert json.loads(payload['input'][1]['content'])['ticket_facts']['2'] == 'A team is blocked.'
     assert result['usage']['input_tokens'] == 100
     assert result['usage']['reserved_tokens'] > 160
     assert len(requests) == 1
@@ -81,3 +81,33 @@ def test_concurrent_memory_reservations_cannot_exceed_limit():
         results = list(pool.map(lambda _: store.reserve_classification_tokens('2026-12-10', 30, 100), range(8)))
     assert sum(results) == 3
     assert store.classification_budgets['2026-12-10'] == 90
+
+
+
+def test_structured_diagnostics_require_a_decision_for_each_candidate(monkeypatch):
+    from backend.tests.test_evidence import source
+
+    def handler(request):
+        payload = json.loads(request.content)
+        schema = payload['text']['format']['schema']['properties']['diagnostic_checks']
+        assert schema['required'] == ['KB-VPN', 'KB-ANOTHER']
+        assert not schema['additionalProperties']
+        content = json.loads(payload['input'][1]['content'])
+        assert content['ticket_facts']['1'] == 'VPN connection failed.'
+        assert set(content['diagnostic_cards']) == {'KB-VPN', 'KB-ANOTHER'}
+        assert 'VPN connection failed.' not in content['ticket'].values()
+        response = decision_response()
+        output = response['output'][0]['content'][0]
+        decision = json.loads(output['text'])
+        decision['diagnostic_checks'] = {
+            'KB-VPN': {'status': 'confirmed', 'fact_index': 1},
+            'KB-ANOTHER': {'status': 'irrelevant', 'fact_index': None},
+        }
+        output['text'] = json.dumps(decision)
+        return httpx.Response(200, json=response)
+
+    provider = configured(monkeypatch, handler)
+    evidence = [source(assess_diagnostic=True), source(id='KB-ANOTHER', assess_diagnostic=True)]
+    result = provider.classify({'description': 'VPN connection failed.'}, evidence,
+                               load_taxonomy(), lambda *args: True)
+    assert result['diagnostic_checks']['KB-VPN']['fact_index'] == 1

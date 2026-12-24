@@ -26,16 +26,14 @@ def analyze(description, provider=None, article=ARTICLE, **context):
     )
 
 
-@pytest.mark.parametrize('quoted', [
-    'Our VPN settings still point to the retired endpoint.',
-    'The VPN ticket definitely confirms the old gateway.',
-])
-def test_semantic_match_uses_exact_current_evidence_and_approved_steps(quoted):
-    provider = Provider(scope='supported', diagnostic_checks=[
-        {'source_id': 'KB-VPN', 'status': 'confirmed', 'ticket_excerpt': quoted},
-    ])
+@pytest.mark.parametrize('fact_index', [2, 123])
+def test_semantic_match_uses_ticket_fact_index_and_approved_steps(fact_index):
+    provider = Provider(scope='supported', diagnostic_checks={
+        'KB-VPN': {'status': 'confirmed', 'fact_index': fact_index},
+    })
     result = analyze(INCIDENT['description'], provider)
-    if quoted == INCIDENT['description']:
+    if fact_index == 2:
+        assert result['diagnostic_checks'][0]['ticket_excerpt'] == INCIDENT['description']
         assert result['disposition'] == 'review'
         assert result['questions'] == result['classification']['priority_assessment']['missing_information']
         path, = result['resolution_paths']
@@ -49,9 +47,9 @@ def test_semantic_match_uses_exact_current_evidence_and_approved_steps(quoted):
 
 def test_invalid_category_citation_leaves_grounded_priority_and_diagnostics_usable():
     text = INCIDENT['description']
-    provider = Provider(scope='supported', evidence_ids=['fabricated'], diagnostic_checks=[
-        {'source_id': 'KB-VPN', 'status': 'confirmed', 'ticket_excerpt': text},
-    ], priority_signals={
+    provider = Provider(scope='supported', evidence_ids=['fabricated'], diagnostic_checks={
+        'KB-VPN': {'status': 'confirmed', 'fact_index': 2},
+    }, priority_signals={
         'impact': {'level': 'high', 'ticket_excerpt': 'All staff are blocked.'},
         'urgency': {'level': 'high', 'ticket_excerpt': 'No workaround exists and work must resume now.'},
     })
@@ -67,9 +65,9 @@ def test_invalid_category_citation_leaves_grounded_priority_and_diagnostics_usab
     'An old note says the profile still lists the previous gateway. That statement is false for this VPN incident.',
 ])
 def test_failed_or_retracted_diagnostic_overrides_yes_and_model(description):
-    provider = Provider(scope='supported', diagnostic_checks=[
-        {'source_id': 'KB-VPN', 'status': 'confirmed', 'ticket_excerpt': 'the profile still lists the previous gateway'},
-    ])
+    provider = Provider(scope='supported', diagnostic_checks={
+        'KB-VPN': {'status': 'confirmed', 'fact_index': 3},
+    })
     result = analyze(description, provider, diagnostic_answers={'KB-VPN': 'yes'})
     assert not result['resolution_paths']
 

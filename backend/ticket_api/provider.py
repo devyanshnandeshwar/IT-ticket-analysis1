@@ -4,6 +4,7 @@ import os
 from datetime import datetime, timezone
 
 from .classification import BudgetExceeded, ModelDecision
+from .diagnostics import ticket_facts
 
 
 class OpenAIProvider:
@@ -29,16 +30,25 @@ class OpenAIProvider:
         schema['required'] = list(schema['properties'])
         schema['properties']['category']['enum'] = sorted({r['category'] for r in taxonomy['labels']}) + ['unknown']
         schema['properties']['subcategory']['enum'] = sorted({r['subcategory'] for r in taxonomy['labels']}) + ['unknown']
+        diagnostics = {
+            h['id']: {'condition': h.get('diagnostic_clue') or h.get('diagnostic_question') or '',
+                      'symptom': h['text'][:280], 'procedure': ' '.join(h['steps'])[:600]}
+            for h in evidence if h.get('assess_diagnostic')
+        }
+        schema['properties']['diagnostic_checks'] = {
+            'type': 'object',
+            'properties': {key: {'$ref': '#/$defs/DiagnosticCheck'} for key in diagnostics},
+            'required': list(diagnostics),
+            'additionalProperties': False,
+        }
         payload = {
-            'ticket': {k: ticket.get(k, '') for k in ('title', 'description', 'business_context', 'application', 'environment')},
+            'ticket': {k: ticket.get(k, '') for k in ('application', 'application_version', 'environment')},
+            'ticket_facts': dict(enumerate(ticket_facts(ticket), 1)),
+            'diagnostic_cards': diagnostics,
             'taxonomy': [{k: row[k] for k in ('category', 'subcategory', 'definition', 'exclusions')} for row in taxonomy['labels']],
             'evidence': [{
                 'id': h['id'], 'category': h['category'], 'subcategory': h['subcategory'],
                 'excerpt': (h['title'] + ' ' + h['text'])[:280],
-                **({
-                    'diagnostic': h.get('diagnostic_clue') or h.get('diagnostic_question') or '',
-                    'procedure': ' '.join(h['steps'])[:600],
-                } if h.get('reviewed') and h.get('steps') else {}),
             } for h in evidence],
         }
         instructions = (
@@ -46,18 +56,20 @@ class OpenAIProvider:
             'Set scope to supported when the current ticket reports a concrete issue within the taxonomy, needs_information '
             'when too vague (for example, a computer is broken with no symptom), out_of_scope for a concrete incident outside '
             'the taxonomy, or invalid_request for nonsense, an impossible request or a non-incident. '
-            'Category and subcategory must be a valid pair. If scope is not supported, use unknown/unknown and needs_clarification=true. '
+            'Category and subcategory must be a valid pair. Use unknown/unknown outside the taxonomy. Set needs_clarification '
+            'when more facts are needed. Use false for a clearly invalid or out-of-scope request. '
             'For meaningful incidents, ticket_excerpt must copy a short contiguous phrase exactly from one ticket field that shows the issue. '
             'Prefer that quote for classification, leaving evidence_ids empty unless an evidence item directly supports the same issue '
             'and category/subcategory. Give a short factual explanation and at most one question that could change the next step. '
             'Do not ask for facts already supplied. Confidence is an uncalibrated self-report. '
-            'For supported issues, assess diagnostic_checks only for procedures that address the reported symptom. Omit unrelated '
-            'procedures. Use confirmed only when facts about this incident entail the diagnostic. Accept paraphrases, unambiguous '
-            'quantities and comparisons. Distinguish current facts from old or quoted symptoms, questions and negations. '
-            'Use already_failed if the same action was tried and did not resolve this incident, contradicted if the reporter '
-            'rules out the diagnostic, or unclear when a relevant prerequisite is still unknown. Include the source ID and a '
-            'short, exact ticket_excerpt for confirmed, already_failed, and contradicted. Use an empty excerpt for unclear. '
-            'Do not write procedures or apply actions. '
+            'Fill every source ID in diagnostic_checks from diagnostic_cards. Compare each condition with the current '
+            'numbered ticket_facts. Mark confirmed when a fact entails the condition, including a paraphrase, numeric '
+            'comparison or different wording. Use already_failed if that procedure was tried unsuccessfully. Mark contradicted '
+            'if the reporter explicitly rules out the condition, including when they correct a quoted earlier observation. '
+            'Use unclear if the card addresses the symptom but the condition needs more facts, or irrelevant if the card '
+            'addresses a different symptom. Set fact_index to the number of the supporting fact for confirmed, contradicted '
+            'or already_failed. For unclear or irrelevant use null. Prioritize the reporter’s current observations over historical '
+            'examples and instructions. Do not write procedures or apply actions. '
             'For current incidents that are supported or outside scope, assess impact and urgency independently. '
             'Each level requires a verbatim 8–300 character excerpt from one ticket field. '
             'Impact high means company-wide or a critical business function is blocked, medium means a team or multiple users, '
