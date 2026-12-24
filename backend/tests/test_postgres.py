@@ -160,6 +160,11 @@ def test_concurrent_budget_is_global_and_survives_session_rollback(store):
         with store.connection() as conn, conn.transaction():
             conn.execute('SET LOCAL ROLE ticket_api')
             assert conn.execute('SELECT reserved_tokens FROM classification_budgets WHERE day=%s', (day,)).fetchone()[0] == 100
+        store.release_classification_tokens(day, 25)
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            results = list(pool.map(lambda _: store.reserve_classification_tokens(day, 10, 100), range(5)))
+        assert sum(results) == 2
+        assert store.reserve_classification_tokens(day, 5, 100)
     finally:
         with store.connection() as conn:
             conn.execute('DELETE FROM classification_budgets WHERE day=%s', (day,))
@@ -179,3 +184,18 @@ def test_activation_excludes_stale_ids_and_applies_approval_before_limits(store,
         conn.execute('INSERT INTO evidence_sources(corpus_version,id,payload) VALUES (%s,%s,%s)',('legacy',item['id'],Jsonb(item)))
         assert store.search('staleonlytoken',{},now)==[]
         assert store.search('approvalgate',{},now)==[]
+
+
+def test_history_prefers_capacity_incident_over_same_symptom_with_wrong_cause(store):
+    from backend.ticket_api.analysis import Analyzer
+
+    result = Analyzer(store).analyze({
+        'title': 'Team drive rejects writes at the storage limit',
+        'description': 'Saving a file fails in the shared workspace. The storage gauge reads 100 percent used, '
+                       'with zero bytes remaining in our allocation.',
+        'application': 'Engineering Workspace',
+        'environment': 'prod',
+        'application_version': '5.2',
+    }, {}, datetime(2026, 12, 24, tzinfo=timezone.utc))
+
+    assert result['ticket_matches'][0]['id'] == 'INC0100924'

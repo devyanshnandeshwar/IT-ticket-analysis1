@@ -38,7 +38,10 @@ def test_structured_request_is_bounded_and_usage_is_recorded(monkeypatch):
         return httpx.Response(200, json=decision_response())
     provider = configured(monkeypatch, handler)
     store = MemoryStore(sources=[])
-    result = provider.classify({'description': 'VPN connection failed', 'business_context': 'A team is blocked.', 'root_cause_id': 'gold-secret'}, [], load_taxonomy(), store.reserve_classification_tokens)
+    result = provider.classify(
+        {'description': 'VPN connection failed', 'business_context': 'A team is blocked.', 'root_cause_id': 'gold-secret'},
+        [], load_taxonomy(), store.reserve_classification_tokens, store.release_classification_tokens,
+    )
     payload = requests[0]
     assert payload['max_output_tokens'] == 1200
     assert payload['store'] is False
@@ -54,6 +57,7 @@ def test_structured_request_is_bounded_and_usage_is_recorded(monkeypatch):
     assert json.loads(payload['input'][1]['content'])['ticket_facts']['2'] == 'A team is blocked.'
     assert result['usage']['input_tokens'] == 100
     assert result['usage']['reserved_tokens'] > 160
+    assert list(store.classification_budgets.values()) == [160]
     assert len(requests) == 1
     assert provider.enable_resolution_generation is False
 
@@ -73,8 +77,11 @@ def test_incomplete_response_and_auth_failure_are_not_retried(monkeypatch):
             calls.append(request)
             return httpx.Response(status, json=decision_response('incomplete') if status == 200 else {'error': {'message': 'test denial'}})
         provider = configured(monkeypatch, handler)
+        store = MemoryStore(sources=[])
         with pytest.raises(Exception):
-            provider.classify({'description': 'VPN'}, [], load_taxonomy(), lambda *args: True)
+            provider.classify({'description': 'VPN'}, [], load_taxonomy(),
+                              store.reserve_classification_tokens, store.release_classification_tokens)
+        assert next(iter(store.classification_budgets.values())) > 160
         assert len(calls) == 1
 
 

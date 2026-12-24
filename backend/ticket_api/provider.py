@@ -1,5 +1,6 @@
 """Optional server-side OpenAI adapter. Outputs select source steps, never commands."""
 import json
+import logging
 import os
 from datetime import datetime, timezone
 
@@ -20,7 +21,7 @@ class OpenAIProvider:
         if self.classification_enabled and (not self.classification_model or self.classification_daily_tokens <= 0):
             raise ValueError('OpenAI classification requires an explicit model and positive daily token budget')
 
-    def classify(self, ticket, evidence, taxonomy, reserve):
+    def classify(self, ticket, evidence, taxonomy, reserve, release=None):
         if not self.classification_enabled:
             raise ValueError('OpenAI classification is disabled')
         schema = ModelDecision.model_json_schema()
@@ -98,7 +99,8 @@ class OpenAIProvider:
         # UTF-8 bytes conservatively reserve input tokens; allowance covers envelope overhead.
         max_output_tokens = 1200
         reservation = prompt_bytes + max_output_tokens + 1024
-        if not reserve(datetime.now(timezone.utc).date().isoformat(), reservation, self.classification_daily_tokens):
+        day = datetime.now(timezone.utc).date().isoformat()
+        if not reserve(day, reservation, self.classification_daily_tokens):
             raise BudgetExceeded()
         options = {}
         effort = os.getenv('OPENAI_CLASSIFICATION_REASONING_EFFORT', '').strip()
@@ -123,6 +125,15 @@ class OpenAIProvider:
                 signals[dimension] = {'level': value['level'], 'ticket_excerpt': quote} if 8 <= len(quote) <= 300 else None
         decision = ModelDecision.model_validate(output)
         usage = response.usage
+        if release is not None and usage is not None:
+            counts = (usage.input_tokens, usage.output_tokens)
+            if all(type(count) is int and count >= 0 for count in counts):
+                actual = sum(counts)
+                if 0 < actual == usage.total_tokens < reservation:
+                    try:
+                        release(day, reservation - actual)
+                    except Exception:
+                        logging.getLogger(__name__).warning('Could not release unused classification reservation', exc_info=True)
         return decision.model_dump() | {'model': self.classification_model,
             'usage': {'input_tokens': usage.input_tokens, 'output_tokens': usage.output_tokens,
                       'reserved_tokens': reservation} if usage else {'reserved_tokens': reservation}}

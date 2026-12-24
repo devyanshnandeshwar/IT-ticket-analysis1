@@ -10,7 +10,10 @@ from pathlib import Path
 from .retrieval import (
     EMBEDDING_DIMENSIONS as EMBEDDING_DIMENSIONS,
     EMBEDDING_MODEL as EMBEDDING_MODEL,
+    HISTORICAL_OBSERVATION,
+    HISTORICAL_OBSERVATION_WEIGHT,
     STOPWORDS as STOPWORDS,
+    UNSUCCESSFUL_HISTORY_WEIGHT,
     corpus_fingerprint as corpus_fingerprint,
     eligible as eligible,
     ranked as ranked,
@@ -72,6 +75,12 @@ class MemoryStore:
                 return False
             self.classification_budgets[day] = used + amount
             return True
+
+    def release_classification_tokens(self, day, amount):
+        with self.lock:
+            used = self.classification_budgets.get(day, 0)
+            if 0 < amount <= used:
+                self.classification_budgets[day] = used - amount
 
     def get(self, table, row_id):
         with self.lock:
@@ -182,6 +191,18 @@ class PostgresStore:
             ).fetchone()
         return row is not None
 
+    def release_classification_tokens(self, day, amount):
+        if amount <= 0:
+            return
+        import psycopg
+
+        with psycopg.connect(self.url, autocommit=True, connect_timeout=5) as conn:
+            conn.execute(
+                'UPDATE classification_budgets SET reserved_tokens=reserved_tokens-%s '
+                'WHERE day=%s AND reserved_tokens>=%s',
+                (amount, day, amount),
+            )
+
     def get(self, table, row_id):
         from psycopg import sql
 
@@ -269,9 +290,13 @@ class PostgresStore:
         vector = json.dumps(embedding) if embedding is not None else None
         query_sql = (
             """WITH allowed AS MATERIALIZED (
-          SELECT *, ts_rank_cd(search_text, to_tsquery('english', %s)) AS lexical,
+          SELECT *, ts_rank_cd(search_text, query.terms) *
+            CASE WHEN payload->>'source_type'='ticket' THEN
+              1 + %s * ts_rank_cd(to_tsvector('english',
+                COALESCE(substring(payload->>'text' FROM %s), '')), query.terms) / 0.1
+            ELSE 1 END AS lexical,
             CASE WHEN %s::vector IS NULL OR embedding_model IS DISTINCT FROM %s THEN NULL ELSE 1-(embedding <=> %s::vector) END AS semantic
-          FROM evidence_sources WHERE """
+          FROM evidence_sources CROSS JOIN (SELECT to_tsquery('english', %s) AS terms) query WHERE """
             + ' AND '.join(predicates)
             + """
         ), lexical_ranked AS (
@@ -282,7 +307,9 @@ class PostgresStore:
         semantic AS (SELECT * FROM semantic_ranked WHERE rank<=%s AND %s<>'lexical'),
         scored AS (SELECT a.payload,a.id,a.corpus_version,s.id IS NOT NULL AS semantic_match,
           (COALESCE(1.0/(60+l.rank),0)+COALESCE(1.0/(60+s.rank),0))*
-          CASE WHEN a.payload->>'category'=%s THEN 1.03 ELSE 1 END AS score
+          CASE WHEN a.payload->>'category'=%s THEN 1.03 ELSE 1 END *
+          CASE WHEN a.payload->>'source_type'='ticket' AND a.payload->'resolution_success'='false'::jsonb
+            THEN %s ELSE 1 END AS score
           FROM allowed a LEFT JOIN lexical l USING(id) LEFT JOIN semantic s USING(id)
           WHERE l.id IS NOT NULL OR s.id IS NOT NULL), grouped AS (
           SELECT *,row_number() OVER (PARTITION BY payload->>'source_type' ORDER BY score DESC,id) AS group_rank FROM scored
@@ -293,16 +320,19 @@ class PostgresStore:
             rows = conn.execute(
                 query_sql,
                 [
-                    lexical_query,
+                    HISTORICAL_OBSERVATION_WEIGHT,
+                    HISTORICAL_OBSERVATION,
                     vector,
                     EMBEDDING_MODEL,
                     vector,
+                    lexical_query,
                     *params,
                     candidate_limit,
                     mode,
                     candidate_limit,
                     mode,
                     filters.get('_category_hint', ''),
+                    UNSUCCESSFUL_HISTORY_WEIGHT,
                 ],
             ).fetchall()
         return [

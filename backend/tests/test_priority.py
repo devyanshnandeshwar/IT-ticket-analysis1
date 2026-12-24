@@ -201,3 +201,26 @@ def test_a_symptom_or_unknown_timing_cannot_evidence_urgency(urgency_fact):
     assert result['impact'] == 'low'
     assert result['urgency'] is None
     assert result['priority'] is None
+
+
+@pytest.mark.parametrize(('workaround', 'extra', 'citation', 'expected'), [
+    ('Temporary runners let us work at half speed until tomorrow.', '', 'workaround', 'P2'),
+    ('We can continue processing cases using a temporary queue until tomorrow.', '', 'workaround', 'P2'),
+    ('Temporary runners let us work at half speed until tomorrow.',
+     'The critical release deadline is in five minutes.', 'extra', 'P1'),
+    ('Temporary runners let us work at half speed until tomorrow.',
+     'The critical release deadline is in five minutes.', 'workaround', None),
+    ('', 'There is no workaround and work must resume immediately.', 'extra', 'P1'),
+])
+def test_high_urgency_citation_accounts_for_workaround_and_deadline(workaround, extra, citation, expected):
+    impact = 'All engineering groups across the entire organization are affected.'
+    excerpt = {'workaround': workaround, 'extra': extra}[citation]
+    result = assess_priority(
+        {'description': 'Every build is stuck waiting.', 'business_context': ' '.join((impact, workaround, extra))},
+        {
+            'impact': {'level': 'high', 'ticket_excerpt': impact},
+            'urgency': {'level': 'high', 'ticket_excerpt': excerpt},
+        },
+    )
+    assert result['priority'] == expected
+    assert bool(result['missing_information']) == (expected is None)
