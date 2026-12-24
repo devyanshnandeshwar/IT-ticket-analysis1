@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,6 +8,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Heading, Text } from "@astryxdesign/core/Text";
+import { LandingFlow } from "@/components/landing-flow";
 import { api, SESSION_KEY } from "@/lib/api";
 
 export default function Home() {
@@ -97,20 +97,7 @@ export default function Home() {
           </VStack>
         </VStack>
       </VStack>
-      <figure className="landing-preview">
-        <Image
-          src="/relay-procedure.png"
-          alt="An example VPN recommendation with three cited steps and instructions for verifying the fix."
-          width={747}
-          height={493}
-          loading="eager"
-        />
-        <figcaption>
-          <Text type="supporting" color="secondary">
-            Example recommendation from Relay
-          </Text>
-        </figcaption>
-      </figure>
+      <LandingFlow />
     </main>
   );
 }

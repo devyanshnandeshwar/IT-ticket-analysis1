@@ -63,6 +63,47 @@ test("the hero opens the dashboard and a returning visitor can review an existin
   ).toBeVisible();
 });
 
+test("landing workflow explains each step with keyboard support and reduced motion", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const flow = page.getByRole("region", { name: "Ticket workflow" });
+  const intake = flow.getByRole("button", { name: "Log a ticket" });
+  await expect(intake).toHaveAttribute("aria-pressed", "true");
+  await intake.focus();
+  await page.keyboard.press("Tab");
+  const triage = flow.getByRole("button", { name: "Triage" });
+  await expect(triage).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Suggest a category and priority" }),
+  ).toBeVisible();
+
+  for (const [label, explanation] of [
+    ["Find evidence", "Find past incidents and approved guidance"],
+    ["Analyst review", "Check the evidence before acting"],
+    ["Record outcome", "Verify the fix and record it"],
+    ["Log a ticket", "VPN connects, but private sites won’t load"],
+  ]) {
+    await flow.getByRole("button", { name: label }).click();
+    await expect(flow.getByRole("button", { pressed: true })).toHaveText(label);
+    await expect(
+      page.getByRole("heading", { name: explanation }),
+    ).toBeVisible();
+  }
+  await flow.getByRole("button", { name: "Triage" }).click();
+  await expect(triage.locator("svg")).toHaveCSS("transition-duration", "0s");
+  await expect(flow.locator(".flow-branch").first()).toHaveCSS(
+    "transition-duration",
+    "0s",
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+});
+
 test("assisted workflow: clarify, cite, give feedback, export, resolve and reopen", async ({
   page,
 }) => {
