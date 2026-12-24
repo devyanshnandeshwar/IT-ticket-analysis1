@@ -34,7 +34,7 @@ class Provider:
         self.calls = 0
         self.changes = changes
 
-    def classify(self, ticket, evidence, taxonomy, reserve):
+    def classify(self, ticket, evidence, taxonomy, reserve, release=None):
         self.calls += 1
         return dict(category='Network', subcategory='VPN', confidence=0.99,
                     evidence_ids=[], ticket_excerpt='VPN', needs_clarification=False,

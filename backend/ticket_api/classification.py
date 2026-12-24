@@ -243,7 +243,7 @@ class HybridClassifier:
             prompt_sources = {h['id']: h for h in [*checks.values(), *sources[:5]]}
             raw = provider.classify(
                 ticket, [source | {'assess_diagnostic': key in checks} for key, source in prompt_sources.items()],
-                self.taxonomy, self.store.reserve_classification_tokens
+                self.taxonomy, self.store.reserve_classification_tokens, self.store.release_classification_tokens
             )
             decision = ModelDecision.model_validate(
                 {k: v for k, v in raw.items() if k not in ('model', 'usage')}

@@ -30,6 +30,24 @@ _UNREPORTED = re.compile(
     r"no (?:information|details)|(?:can't|cannot) (?:confirm|tell))\b",
     re.IGNORECASE,
 )
+_TEMPORARY_WORK = re.compile(
+    r"^(?:temporary (?:[\w-]+ ){0,3}(?:lets?|allows?) (?:us|me|the team) "
+    r"(?:to )?(?:work|continue)\b|(?:we|i|the team) can (?:still )?(?:work|continue) "
+    r"\b[^.!?]*\b(?:using|with|via|through) (?:a |the |our )?temporary\b)",
+    re.IGNORECASE,
+)
+_WORKAROUND_LIMIT = re.compile(
+    r"\b(?:deadline|immediate(?:ly)?|expires?|fails?|failed|never|not|no|cannot|can't|"
+    r"if|might|may|used to|minutes?)\b",
+    re.IGNORECASE,
+)
+_URGENT_CONFLICT = re.compile(
+    r"\b(?:deadline|immediate(?:ly)?|no (?:working |other )?(?:workaround|alternative|backup)|"
+    r"(?:cannot|can't|must) (?:work|resume|continue|begin)|"
+    r"work (?:cannot|can't|must) (?:resume|continue|begin)|"
+    r"(?:expires?|runs out|ends)\b[^.!?]*\bminutes?)\b",
+    re.IGNORECASE,
+)
 
 
 def urgency_evidenced(excerpt):
@@ -82,6 +100,14 @@ def assess_priority(ticket, signals=None):
                 if (parsed and ticket_has_excerpt(ticket, parsed.ticket_excerpt)
                         and (field != 'urgency' or urgency_evidenced(parsed.ticket_excerpt))):
                     value, excerpt, source = parsed.level, parsed.ticket_excerpt, 'rag_suggestion'
+                    # shortcut: correct clear statements of ongoing temporary work; ask about conflicting timing.
+                    if (field == 'urgency' and value == 'high' and _TEMPORARY_WORK.search(excerpt)
+                            and not _WORKAROUND_LIMIT.search(excerpt)):
+                        if any(_URGENT_CONFLICT.search(ticket.get(key) or '')
+                               for key in ('title', 'description', 'business_context')):
+                            value, excerpt, source = None, None, None
+                        else:
+                            value = 'medium'
         if value is None:
             questions.append(QUESTIONS[field])
         values[field], sources[field], excerpts[field] = value, source, excerpt

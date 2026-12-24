@@ -16,6 +16,10 @@ from pathlib import Path
 
 EMBEDDING_MODEL = 'text-embedding-3-small'
 EMBEDDING_DIMENSIONS = 1536
+# Older history without this observation field keeps its ordinary lexical score.
+HISTORICAL_OBSERVATION = r'Observed during the check: ([^.]+)'
+HISTORICAL_OBSERVATION_WEIGHT = 0.15
+UNSUCCESSFUL_HISTORY_WEIGHT = 0.97
 
 STOPWORDS = {
     'the',
@@ -163,6 +167,12 @@ def search_sources(sources, query, filters, now, corpus_version, embedding=None)
                     )
                 )
         if score:
+            if source['source_type'] == 'ticket':
+                observation = re.search(HISTORICAL_OBSERVATION, source['text'])
+                if observation:
+                    score *= 1 + HISTORICAL_OBSERVATION_WEIGHT * len(
+                        query_tokens & tokens(observation[1])
+                    )
             lexical.append((source, score))
         if (
             embedding is not None
@@ -200,6 +210,8 @@ def search_sources(sources, query, filters, now, corpus_version, embedding=None)
         for key in scored:
             if filters.get('_category_hint') == by_id[key]['category']:
                 scored[key] *= 1.03
+            if kind == 'ticket' and by_id[key].get('resolution_success') is False:
+                scored[key] *= UNSUCCESSFUL_HISTORY_WEIGHT
         for key in sorted(scored, key=lambda k: (-scored[k], k))[:5]:
             hits.append(
                 ranked(by_id[key], scored[key], query)
