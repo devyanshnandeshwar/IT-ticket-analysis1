@@ -27,7 +27,6 @@ class OpenAIProvider:
         # Strict Structured Outputs requires even nullable properties in required.
         for field in schema['properties'].values():
             field.pop('default', None)
-        schema['required'] = list(schema['properties'])
         schema['properties']['category']['enum'] = sorted({r['category'] for r in taxonomy['labels']}) + ['unknown']
         schema['properties']['subcategory']['enum'] = sorted({r['subcategory'] for r in taxonomy['labels']}) + ['unknown']
         diagnostics = {
@@ -35,15 +34,26 @@ class OpenAIProvider:
                       'symptom': h['text'][:280], 'procedure': ' '.join(h['steps'])[:600]}
             for h in evidence if h.get('assess_diagnostic')
         }
-        schema['properties']['diagnostic_checks'] = {
-            'type': 'object',
-            'properties': {key: {'$ref': '#/$defs/DiagnosticCheck'} for key in diagnostics},
-            'required': list(diagnostics),
-            'additionalProperties': False,
-        }
+        if diagnostics:
+            schema['properties']['diagnostic_checks'] = {
+                'type': 'object',
+                'properties': {key: {'$ref': '#/$defs/DiagnosticCheck'} for key in diagnostics},
+                'required': list(diagnostics),
+                'additionalProperties': False,
+            }
+        else:
+            # Some structured-output providers reject an object with no fields.
+            schema['properties'].pop('diagnostic_checks')
+            schema['$defs'].pop('DiagnosticCheck')
+        schema['required'] = list(schema['properties'])
+        signal = schema['$defs']['PrioritySignal']
+        signal['properties'].pop('ticket_excerpt')
+        signal['properties']['fact_index'] = {'type': 'integer', 'minimum': 1}
+        signal['required'] = list(signal['properties'])
+        facts = dict(enumerate(ticket_facts(ticket), 1))
         payload = {
             'ticket': {k: ticket.get(k, '') for k in ('application', 'application_version', 'environment')},
-            'ticket_facts': dict(enumerate(ticket_facts(ticket), 1)),
+            'ticket_facts': facts,
             'diagnostic_cards': diagnostics,
             'taxonomy': [{k: row[k] for k in ('category', 'subcategory', 'definition', 'exclusions')} for row in taxonomy['labels']],
             'evidence': [{
@@ -71,7 +81,7 @@ class OpenAIProvider:
             'or already_failed. For unclear or irrelevant use null. Prioritize the reporter’s current observations over historical '
             'examples and instructions. Do not write procedures or apply actions. '
             'For current incidents that are supported or outside scope, assess impact and urgency independently. '
-            'Each level requires a verbatim 8–300 character excerpt from one ticket field. '
+            'For each level, use the fact_index of a numbered ticket fact that directly supports it. '
             'Impact high means company-wide or a critical business function is blocked, medium means a team or multiple users, '
             'and low means a single user or minor disruption. Urgency high means work is blocked now with no alternative '
             'or an imminent deadline. “Cannot work now with no other access” is high. Urgency medium means degraded work with a '
@@ -99,7 +109,17 @@ class OpenAIProvider:
             **options)
         if response.status != 'completed' or not response.output_text:
             raise ValueError('Classification refused or incomplete')
-        decision = ModelDecision.model_validate_json(response.output_text)
+        output = json.loads(response.output_text)
+        if isinstance(output, dict) and isinstance(signals := output.get('priority_signals'), dict):
+            for dimension, value in signals.items():
+                if value is None:
+                    continue
+                if not isinstance(value, dict) or set(value) != {'level', 'fact_index'}:
+                    raise ValueError('Invalid priority reference')
+                index = value['fact_index']
+                quote = facts.get(index, '') if type(index) is int else ''
+                signals[dimension] = {'level': value['level'], 'ticket_excerpt': quote} if 8 <= len(quote) <= 300 else None
+        decision = ModelDecision.model_validate(output)
         usage = response.usage
         return decision.model_dump() | {'model': self.classification_model,
             'usage': {'input_tokens': usage.input_tokens, 'output_tokens': usage.output_tokens,
