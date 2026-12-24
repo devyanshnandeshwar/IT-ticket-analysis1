@@ -1,5 +1,6 @@
 """Ground priority suggestions in current incident facts and the priority matrix."""
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -12,6 +13,30 @@ QUESTIONS = {
     'impact': 'Who is affected, how many people, and which business activity is blocked?',
     'urgency': 'Is there a working workaround, and when must service be restored?',
 }
+
+
+# A symptom or user count alone can't establish how urgently service must be restored.
+_URGENCY_CUE = re.compile(
+    r"\b(?:deadline|immediate(?:ly)?|today|tomorrow|tonight|eod|"
+    r"within (?:\d+|a few|an?) (?:minutes?|hours?|days?|weeks?)|"
+    r"by (?:noon|midnight|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
+    r"workaround|no (?:other |working )?(?:alternate|alternative|backup)|"
+    r"can (?:still )?(?:wait|work|continue)|(?:cannot|can't) (?:work|resume|begin)|"
+    r"work (?:cannot|can't|must) (?:begin|start|continue|resume)|locked out now)\b",
+    re.IGNORECASE,
+)
+_UNREPORTED = re.compile(
+    r"\b(?:unknown|unclear|unconfirmed|not (?:yet |been )?(?:known|reported|stated|provided|confirmed)|"
+    r"no (?:information|details)|(?:can't|cannot) (?:confirm|tell))\b",
+    re.IGNORECASE,
+)
+
+
+def urgency_evidenced(excerpt):
+    if excerpt.rstrip().endswith('?'):
+        return False
+    clauses = re.split(r'[,;]|\b(?:but|although|however)\b', excerpt, flags=re.IGNORECASE)
+    return any(_URGENCY_CUE.search(clause) and not _UNREPORTED.search(clause) for clause in clauses)
 
 
 class PrioritySignal(BaseModel):
@@ -54,7 +79,8 @@ def assess_priority(ticket, signals=None):
                     parsed = PrioritySignal.model_validate(signal)
                 except (ValueError, TypeError):
                     parsed = None
-                if parsed and ticket_has_excerpt(ticket, parsed.ticket_excerpt):
+                if (parsed and ticket_has_excerpt(ticket, parsed.ticket_excerpt)
+                        and (field != 'urgency' or urgency_evidenced(parsed.ticket_excerpt))):
                     value, excerpt, source = parsed.level, parsed.ticket_excerpt, 'rag_suggestion'
         if value is None:
             questions.append(QUESTIONS[field])
