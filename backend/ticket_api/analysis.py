@@ -1,14 +1,13 @@
 import re
-from collections import Counter
 from datetime import datetime
 
 from .classification import HybridClassifier
-from .diagnostics import SCOPE_MESSAGES, diagnostic_status, offline_scope, ticket_has_excerpt
+from .diagnostics import SCOPE_MESSAGES, diagnostic_status, offline_scope
 from .priority import assess_priority, priority as priority
 from .storage import tokens
 
 
-POLICY_VERSION = 'supplied-dataset-hybrid-v4-diagnostics'
+POLICY_VERSION = 'supplied-dataset-hybrid-v5-diagnostics'
 
 
 def diagnostic_confirmed(source, ticket, query):
@@ -52,15 +51,7 @@ class Analyzer:
         classification = self.classifier.classify(ticket, hits, cutoff, self.provider, candidates)
         scope = classification.pop('scope', None) or offline_scope(facts, candidates, ticket)
         priority_signals = classification.pop('priority_signals', None)
-        proposed_checks = classification.pop('diagnostic_checks', [])
-        check_counts = Counter(check['source_id'] for check in proposed_checks)
-        checks = {
-            check['source_id']: check for check in proposed_checks
-            if check_counts[check['source_id']] == 1 and (
-                (check['status'] == 'unclear' and not check['ticket_excerpt'])
-                or (len(check['ticket_excerpt']) >= 8 and ticket_has_excerpt(ticket, check['ticket_excerpt']))
-            )
-        }
+        checks = classification.pop('diagnostic_checks', {})
         scope_message = SCOPE_MESSAGES.get(scope)
         if scope != 'supported':
             hits, candidates, checks = [], [], {}
@@ -87,7 +78,7 @@ class Analyzer:
             if status == 'already_failed':
                 pending.insert(0, f"{source['id']} repeats a reported failed action. Investigate why it failed or contact {source['assignment_group']}.")
                 continue
-            if status == 'contradicted':
+            if status in ('contradicted', 'irrelevant'):
                 continue
             if status != 'confirmed' and not check and source['subcategory'] not in topics:
                 continue

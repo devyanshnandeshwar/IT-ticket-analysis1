@@ -38,9 +38,17 @@ _OFFLINE_TOPICS = set("""
 
 class DiagnosticCheck(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
-    source_id: str = Field(min_length=1, max_length=100)
-    status: Literal['confirmed', 'unclear', 'contradicted', 'already_failed']
-    ticket_excerpt: str = Field(max_length=300)
+    status: Literal['confirmed', 'unclear', 'contradicted', 'already_failed', 'irrelevant']
+    fact_index: int | None = Field(ge=1)
+
+
+def ticket_facts(ticket):
+    return [
+        line.strip()
+        for field in ('title', 'description', 'business_context')
+        for line in re.split(r'(?<=[.!?;])\s+|\n+', ticket.get(field) or '')
+        if line.strip()
+    ]
 
 
 def ticket_has_excerpt(ticket, excerpt):
@@ -103,7 +111,9 @@ def diagnostic_status(source, ticket, query, check=None):
         return 'confirmed'
     if answer == 'unknown' or literal == 'unclear':
         return 'unclear'
-    return check['status'] if check else ('unclear' if literal == 'unmatched' else literal)
+    if check and (check['status'] != 'unclear' or literal != 'confirmed' or not source.get('diagnostic_clue')):
+        return check['status']
+    return 'unclear' if literal == 'unmatched' else literal
 
 
 def offline_scope(query, candidates, ticket):

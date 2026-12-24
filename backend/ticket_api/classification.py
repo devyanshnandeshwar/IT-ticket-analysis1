@@ -9,7 +9,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from .baseline import TextBaseline
-from .diagnostics import DiagnosticCheck, Scope, ticket_has_excerpt
+from .diagnostics import DiagnosticCheck, Scope, ticket_facts, ticket_has_excerpt
 from .features import intake_text
 from .privacy import clean
 from .priority import PrioritySignals
@@ -35,7 +35,7 @@ class ModelDecision(BaseModel):
     explanation: str = Field(max_length=500)
     priority_signals: PrioritySignals | None = None
     scope: Scope | None = None
-    diagnostic_checks: list[DiagnosticCheck] = Field(default_factory=list, max_length=5)
+    diagnostic_checks: dict[str, DiagnosticCheck] = Field(default_factory=dict, max_length=5)
 
 
 class BudgetExceeded(Exception):
@@ -242,16 +242,26 @@ class HybridClassifier:
             # Keep diagnostic cards in context even when many historical tickets ranked higher.
             prompt_sources = {h['id']: h for h in [*checks.values(), *sources[:5]]}
             raw = provider.classify(
-                ticket, list(prompt_sources.values()), self.taxonomy, self.store.reserve_classification_tokens
+                ticket, [source | {'assess_diagnostic': key in checks} for key, source in prompt_sources.items()],
+                self.taxonomy, self.store.reserve_classification_tokens
             )
             decision = ModelDecision.model_validate(
                 {k: v for k, v in raw.items() if k not in ('model', 'usage')}
             )
-            # Priority and diagnostic checks have their own evidence rules and survive a rejected category.
+            # Resolve citations to the original ticket before considering a procedure.
+            fact_text = dict(enumerate(ticket_facts(ticket), 1))
+            grounded_checks = {}
+            for source_id, check in decision.diagnostic_checks.items():
+                if source_id not in checks:
+                    continue
+                quote = fact_text.get(check.fact_index, '')
+                if check.status in ('unclear', 'irrelevant') or len(quote) >= 8:
+                    grounded_checks[source_id] = {'source_id': source_id, 'status': check.status, 'ticket_excerpt': quote}
+            # Priority and diagnostics have separate evidence rules and survive a rejected category.
             result.update(
                 provider_model=raw['model'],
                 priority_signals=decision.priority_signals.model_dump() if decision.priority_signals else None,
-                diagnostic_checks=[check.model_dump() for check in decision.diagnostic_checks if check.source_id in checks],
+                diagnostic_checks=grounded_checks,
             )
             grounded = ticket_has_excerpt(ticket, decision.ticket_excerpt)
             if decision.scope in ('needs_information', 'invalid_request') or grounded:
@@ -274,7 +284,7 @@ class HybridClassifier:
             if not unknown and not decision.evidence_ids and not grounded:
                 result['validation_issue'] = 'missing_classification_evidence'
                 raise ValueError('Classification requires cited input or evidence')
-            if unknown and not decision.needs_clarification:
+            if unknown and not decision.needs_clarification and result.get('scope') not in ('invalid_request', 'out_of_scope'):
                 result['validation_issue'] = 'unqualified_unknown'
                 raise ValueError('Unknown classification requires clarification')
             result.update(
