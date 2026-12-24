@@ -32,16 +32,45 @@ async function createTicket(page: Page, mode = "assisted", clue = false) {
   ).toBeVisible();
 }
 
+test("the hero opens the dashboard and a returning visitor can review an existing ticket", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const hero = page.getByRole("heading", {
+    level: 1,
+    name: "Investigate support tickets",
+  });
+  await expect(hero).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Workspace navigation" }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Open ticket dashboard" })
+    .press("Enter");
+  await expect(page).toHaveURL(/\/workspace\/$/);
+  await createTicket(page, "manual");
+
+  await page.getByRole("link", { name: "Relay Home" }).locator("svg").click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await page.reload();
+  await expect(hero).toBeVisible();
+  await page.getByRole("link", { name: "Continue to dashboard" }).click();
+  await page
+    .getByRole("button", { name: /VPN private sites unreachable/ })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "VPN private sites unreachable" }),
+  ).toBeVisible();
+});
+
 test("assisted workflow: clarify, cite, give feedback, export, resolve and reopen", async ({
   page,
 }) => {
   const consoleErrors: string[] = [];
   page.on("pageerror", (error) => consoleErrors.push(error.message));
   await page.goto("/");
-  await page.getByRole("button", { name: "Start demo session" }).click();
-  await expect(
-    page.getByText("Your private demo workspace is ready.", { exact: false }),
-  ).toBeVisible();
+  await page.getByRole("button", { name: "Open ticket dashboard" }).click();
+  await expect(page).toHaveURL(/\/workspace\/$/);
   await createTicket(page);
   await page
     .getByRole("button", { name: "Analyze ticket", exact: true })
@@ -113,7 +142,7 @@ test("manual workflow and mobile layout support knowledge search without analysi
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Start demo session" }).click();
+  await page.getByRole("button", { name: "Open ticket dashboard" }).click();
   await createTicket(page, "manual");
   await expect(
     page.getByRole("button", { name: "Analyze ticket", exact: true }),
@@ -147,7 +176,7 @@ test("classification review preserves the prediction and persists an analyst cor
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start demo session" }).click();
+  await page.getByRole("button", { name: "Open ticket dashboard" }).click();
   await createTicket(page);
   await page
     .getByRole("button", { name: "Analyze ticket", exact: true })
@@ -226,7 +255,7 @@ test("minimal intake needs no severity input and context can confirm priority la
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start demo session" }).click();
+  await page.getByRole("button", { name: "Open ticket dashboard" }).click();
   await page.getByRole("button", { name: "New ticket", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Required details" }),
@@ -292,7 +321,7 @@ test("ticket intake shows supported categories and vague analysis withholds advi
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start demo session" }).click();
+  await page.getByRole("button", { name: "Open ticket dashboard" }).click();
   await page.getByRole("button", { name: "New ticket", exact: true }).click();
   const topics = page.getByRole("region", { name: "Supported IT categories" });
   await expect(topics).toBeVisible();

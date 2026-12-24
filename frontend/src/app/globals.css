@@ -1,15 +1,33 @@
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+
+:where(html:not([data-theme])) {
+  color-scheme: light;
+}
 :root {
   --background: #fff;
   --foreground: #172537;
   --primary: #176b58;
   --primary-foreground: #fff;
   --muted: #f1f4f5;
-  --muted-foreground: #637183;
+  --muted-foreground: #4b5e71;
+  --relay-ink: #122a31;
+  --relay-mint: #c4e9d9;
+  --relay-paper: #eaf2ee;
   --border: #dce3e7;
   --ring: #2b8b74;
   --destructive: #b83d38;
 }
+@theme {
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -20,6 +38,8 @@
   --color-border: var(--border);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
+  --color-relay-ink: var(--relay-ink);
+  --color-relay-mint: var(--relay-mint);
 }
 * {
   border-color: var(--border);
@@ -29,7 +49,7 @@ body {
   background: #f6f8f9;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 14px;
+  font-size: 1rem;
 }
 button,
 input,
@@ -48,6 +68,7 @@ select {
   padding: 0 10px;
   background: white;
 }
+input[type="checkbox"]:focus-visible,
 select:focus-visible,
 summary:focus-visible,
 a:focus-visible {
@@ -56,7 +77,7 @@ a:focus-visible {
 }
 label {
   display: block;
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 600;
   margin-bottom: 7px;
 }
@@ -89,4 +110,92 @@ label {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.relay-landing {
+  display: grid;
+  --font-family-body: Arial, Helvetica, sans-serif;
+  --font-family-heading: var(--font-family-body);
+  --text-display-1-size: clamp(2.5rem, 5.4vw, 5.25rem);
+  --text-display-1-leading: 1.02;
+  --size-element-lg: 2.75rem;
+  --color-accent: var(--relay-mint);
+  --color-on-accent: var(--relay-ink);
+}
+
+.landing-intro {
+  padding: clamp(var(--spacing-5), 5vw, var(--spacing-12));
+  background: var(--relay-ink);
+  color: var(--relay-mint);
+  --color-text-primary: var(--background);
+  --color-text-secondary: var(--relay-mint);
+}
+
+.landing-copy {
+  flex: 1;
+  justify-content: center;
+}
+
+.landing-copy h1 {
+  max-inline-size: 13ch;
+  letter-spacing: -0.035em;
+}
+
+.landing-copy p {
+  max-inline-size: 42ch;
+}
+
+.landing-error {
+  color: var(--color-text-primary);
+}
+
+.landing-preview {
+  display: grid;
+  align-content: center;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+  padding: clamp(var(--spacing-5), 5vw, var(--spacing-12));
+  background: var(--relay-paper);
+  --color-text-secondary: var(--muted-foreground);
+}
+
+.landing-preview img {
+  inline-size: 100%;
+  border-radius: var(--radius-container);
+}
+
+@media (min-width: 50rem) {
+  .relay-landing {
+    min-block-size: 100svh;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  }
+}
+
+.ticket-form :is(input, textarea, select) {
+  border-color: color-mix(
+    in srgb,
+    var(--muted-foreground) 80%,
+    var(--background)
+  );
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-height: 44px;
+  margin: 0;
+  padding-block: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.checkbox-field input {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--primary);
 }

@@ -1,3 +1,5 @@
+export const SESSION_KEY = "relay-session";
+
 export type Ticket = {
   id: string;
   title: string;
