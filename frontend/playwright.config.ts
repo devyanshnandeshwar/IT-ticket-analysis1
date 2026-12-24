@@ -10,7 +10,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "cd .. && APP_MODE=demo OPENAI_API_KEY= DATABASE_URL= .venv/bin/python -m uvicorn backend.ticket_api.main:create_app --factory --host 127.0.0.1 --port 8000",
+        "cd .. && APP_MODE=demo OPENAI_API_KEY= DATABASE_URL= .venv/bin/python -m uvicorn backend.tests.intake_fixture:browser_app --factory --host 127.0.0.1 --port 8000",
       url: "http://localhost:8000/health",
       reuseExistingServer: false,
       timeout: 30000,

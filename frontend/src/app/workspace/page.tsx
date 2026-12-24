@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
+import { BudgetBar } from "@/components/budget-bar";
 import { ClassificationReview } from "@/components/classification-review";
 import {
   api,
@@ -106,6 +107,7 @@ export default function Workspace() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const needsIntakeDetails =
     analysis?.scope === "invalid_request" ||
+    analysis?.scope === "hardware_review" ||
     analysis?.scope === "needs_information";
   const [runs, setRuns] = useState<Analysis[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
@@ -181,6 +183,7 @@ export default function Workspace() {
     const data = new FormData(event.currentTarget);
     await run(async () => {
       const payload = Object.fromEntries(data.entries());
+      if (!payload.category_hint) delete payload.category_hint;
       const result = await api<Ticket>("/api/v1/tickets", token, payload);
       await refresh(token!, result.id);
       setAnalysis(null);
@@ -203,7 +206,9 @@ export default function Workspace() {
     setRuns((previous) => [result, ...previous]);
     await refresh(token!, selected.id);
     setMessage(
-      "Analysis saved with its source evidence. Review the suggestions before recording an outcome.",
+      result.scope_message
+        ? "Intake review saved."
+        : "Analysis saved. Review the evidence before recording an outcome.",
     );
   }
   function activeFilters() {
@@ -471,6 +476,7 @@ export default function Workspace() {
             Synthetic demo
           </span>
         </header>
+        <BudgetBar token={token} />
         <main id="main" tabIndex={-1} className="p-5 sm:p-6 xl:p-8">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -559,6 +565,28 @@ export default function Workspace() {
                       maxLength={8000}
                       required
                     />
+                  </Field>
+                  <Field id="category_hint" label="Category (optional)">
+                    <select
+                      id="category_hint"
+                      name="category_hint"
+                      defaultValue=""
+                      aria-describedby="hint-help"
+                    >
+                      <option value="">I’m not sure</option>
+                      {Object.keys(supportTopics).map((category) => (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      ))}
+                    </select>
+                    <p
+                      id="hint-help"
+                      className="mt-1 text-xs text-muted-foreground"
+                    >
+                      Your choice is a hint. Relay checks the symptoms before
+                      suggesting a category.
+                    </p>
                   </Field>
                   <details className="rounded-lg border p-4">
                     <summary className="cursor-pointer font-medium">
@@ -799,6 +827,11 @@ export default function Workspace() {
                     <p className="mt-4 whitespace-pre-wrap leading-6 text-muted-foreground">
                       {selected.description}
                     </p>
+                    {selected.category_hint && (
+                      <p className="mt-2 text-sm">
+                        Reported category · {selected.category_hint}
+                      </p>
+                    )}
                     {selected.business_context && (
                       <div className="mt-4">
                         <p className="eyebrow">Business context</p>
@@ -1006,9 +1039,13 @@ export default function Workspace() {
                             className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm"
                           >
                             <p className="font-semibold">
-                              {analysis.disposition === "unsupported"
-                                ? "Unsupported request"
-                                : "More details needed"}
+                              {analysis.scope === "pending_review"
+                                ? "Pending analyst review"
+                                : analysis.scope === "hardware_review"
+                                  ? "Hardware support needed"
+                                  : analysis.disposition === "unsupported"
+                                    ? "Unsupported request"
+                                    : "More details needed"}
                             </p>
                             <p className="mt-1">{analysis.scope_message}</p>
                           </div>
@@ -1016,7 +1053,10 @@ export default function Workspace() {
                         <div
                           className={cn(
                             "mt-5 gap-4 sm:grid-cols-3",
-                            needsIntakeDetails ? "hidden" : "grid",
+                            needsIntakeDetails ||
+                              analysis.scope === "pending_review"
+                              ? "hidden"
+                              : "grid",
                           )}
                         >
                           <div>
@@ -1078,18 +1118,20 @@ export default function Workspace() {
                           className="mt-4 rounded-md bg-muted p-3 text-sm"
                         >
                           <p className="font-medium">
-                            {analysis.classification.requires_review === false
-                              ? "Supported local prediction — analyst confirmation available"
-                              : "Classification needs analyst review"}
+                            Classification needs analyst review
                           </p>
                           <p className="mt-1 text-xs text-muted-foreground">
                             {analysis.classification.route === "openai"
-                              ? "Model-assisted classification"
+                              ? analysis.classification.model || "AI review"
                               : analysis.classification.route === "local"
-                                ? "Local text classifier"
-                                : "Retrieved evidence"}
-                            {" · "}
-                            {analysis.classification.basis}
+                                ? "Historical local prediction"
+                                : analysis.classification.route === "pending"
+                                  ? "No prediction"
+                                  : "Retrieved evidence"}
+                            {analysis.scope !== "pending_review" &&
+                              analysis.classification.basis && (
+                                <> · {analysis.classification.basis}</>
+                              )}
                           </p>
                           {analysis.classification.evidence_ids?.length ? (
                             <p className="mt-1 text-xs">
@@ -1103,19 +1145,18 @@ export default function Workspace() {
                               {analysis.classification.ticket_excerpt}”
                             </p>
                           )}
-                          {analysis.classification.routing_reason ===
-                            "budget_exhausted" && (
+                          {analysis.scope === "pending_review" && (
                             <p className="mt-1 text-xs">
-                              AI review budget reached. Please review the local
-                              suggestion.
-                            </p>
-                          )}
-                          {analysis.classification.routing_reason?.startsWith(
-                            "provider_",
-                          ) && (
-                            <p className="mt-1 text-xs">
-                              AI classification could not be validated. Please
-                              review the local suggestion.
+                              {analysis.classification.routing_reason ===
+                              "budget_exhausted"
+                                ? "The remaining daily budget cannot cover this request."
+                                : analysis.classification.routing_reason ===
+                                    "provider_rate_limited"
+                                  ? "The AI provider is rate limiting requests."
+                                  : analysis.classification.routing_reason ===
+                                      "provider_invalid_response"
+                                    ? "Relay could not validate the AI response."
+                                    : "AI review is offline."}
                             </p>
                           )}
                         </div>
@@ -1135,12 +1176,13 @@ export default function Workspace() {
                           {analysis.provider} · {analysis.retrieval_mode} ·
                           human review required
                         </p>
-                        {analysis.degraded && !needsIntakeDetails && (
-                          <p className="mt-2 text-xs text-amber-800">
-                            Extractive mode: showing source steps without a
-                            successful model response.
-                          </p>
-                        )}
+                        {analysis.degraded &&
+                          analysis.resolution_paths.length > 0 && (
+                            <p className="mt-2 text-xs text-amber-800">
+                              AI review was incomplete. Verify the source steps
+                              manually.
+                            </p>
+                          )}
                       </section>
                       {analysis.questions.length > 0 && (
                         <section className="rounded-lg border border-amber-200 bg-amber-50 p-5">

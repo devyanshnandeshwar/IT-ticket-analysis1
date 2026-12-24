@@ -1,4 +1,6 @@
+import asyncio
 import hashlib
+import json
 import os
 import secrets
 from contextlib import asynccontextmanager
@@ -8,10 +10,12 @@ from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
 
 from .analysis import Analyzer
-from .classification import load_taxonomy, valid_label
+from .taxonomy import load_taxonomy, valid_label
 from .models import AnalyzeInput, ClassificationReviewInput, ContextInput, FeedbackInput, Filters, OutcomeInput, TicketInput
 from .privacy import clean
 from .storage import Conflict, MemoryStore, PostgresStore
@@ -93,6 +97,40 @@ def create_app(store=None, clock=None, provider=None):
         store.save('sessions', {'id': sid, 'session_id': sid, 'expires_at': expires})
         return {'token': token, 'expires_at': expires, 'scope': 'synthetic-demo'}
 
+    budget_lock = asyncio.Lock()
+    last_read, snapshot = None, None
+
+    async def budget_snapshot():
+        nonlocal last_read, snapshot
+        async with budget_lock:
+            now = clock().astimezone(timezone.utc)
+            if last_read and last_read.date() == now.date() and now - last_read < timedelta(seconds=1):
+                return snapshot
+            enabled = getattr(provider, 'classification_enabled', False)
+            snapshot = {
+                'provider': getattr(provider, 'name', 'AI'),
+                'model': provider.classification_model if enabled else None,
+                'limit': provider.classification_daily_tokens if enabled else 0,
+                'used': await run_in_threadpool(store.budget_usage, now.date().isoformat()) if enabled else 0,
+                'resets_at': (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0).isoformat(),
+            }
+            last_read = now
+            return snapshot
+
+    @app.get('/api/v1/budget')
+    async def budget(sid: Session, stream: bool = False):
+        if not stream:
+            return await budget_snapshot()
+        expiry = datetime.fromisoformat((await run_in_threadpool(store.get, 'sessions', sid))['expires_at'])
+
+        async def events():
+            while clock() < expiry:
+                yield f'data: {json.dumps(await budget_snapshot())}\n\n'
+                await asyncio.sleep(2)
+
+        return StreamingResponse(events(), media_type='text/event-stream',
+                                 headers={'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no'})
+
     @app.get('/api/v1/taxonomy')
     def taxonomy(sid: Session):
         return load_taxonomy()
@@ -103,7 +141,8 @@ def create_app(store=None, clock=None, provider=None):
         def action():
             return store.save('tickets', payload | {'id': str(uuid4()), 'session_id': sid,
                 'created_at': clock().isoformat(), 'recommended_at': None, 'resolved_at': None, 'status': 'open', 'simulated': True})
-        return write(sid, key, 'create-ticket', body.model_dump(), action)
+        fingerprint = body.model_dump(exclude={'category_hint'} if not body.category_hint else set())
+        return write(sid, key, 'create-ticket', fingerprint, action)
 
     @app.get('/api/v1/tickets')
     def tickets(sid: Session):

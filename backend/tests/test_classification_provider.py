@@ -21,7 +21,7 @@ def configured(monkeypatch, handler):
 
 
 def decision_response(status='completed'):
-    decision = dict(category='Network', subcategory='VPN', confidence=0.8, evidence_ids=[],
+    decision = dict(scope='supported', category='Network', subcategory='VPN', confidence=0.8, evidence_ids=[],
                     ticket_excerpt='VPN connection', needs_clarification=False, missing_information=[],
                     explanation='The ticket describes a VPN connection failure.', priority_signals=None)
     return dict(id='resp_test', object='response', created_at=1, status=status, model='test-classifier',
@@ -99,20 +99,37 @@ def test_structured_diagnostics_require_a_decision_for_each_candidate(monkeypatc
 
     def handler(request):
         payload = json.loads(request.content)
-        schema = payload['text']['format']['schema']['properties']['diagnostic_checks']
+        schema = payload['text']['format']['schema']
         assert schema['required'] == ['KB-VPN', 'KB-ANOTHER']
         assert not schema['additionalProperties']
         content = json.loads(payload['input'][1]['content'])
         assert content['ticket_facts']['1'] == 'VPN connection failed.'
         assert set(content['diagnostic_cards']) == {'KB-VPN', 'KB-ANOTHER'}
-        assert 'VPN connection failed.' not in content['ticket'].values()
+        assert 'taxonomy' not in content
+        response = decision_response()
+        response['output'][0]['content'][0]['text'] = json.dumps({
+            'KB-VPN': {'status': 'confirmed', 'fact_index': 1},
+            'KB-ANOTHER': {'status': 'irrelevant', 'fact_index': None},
+        })
+        return httpx.Response(200, json=response)
+
+    provider = configured(monkeypatch, handler)
+    evidence = [source(), source(id='KB-ANOTHER')]
+    result, usage = provider.diagnose({'description': 'VPN connection failed.'}, evidence,
+                                      lambda *args: True, None)
+    assert result['KB-VPN'].fact_index == 1
+    assert usage['output_tokens'] == 60
+
+
+def test_priority_references_use_only_current_ticket_facts(monkeypatch):
+    def handler(request):
+        payload = json.loads(request.content)
+        content = json.loads(payload['input'][1]['content'])
+        assert content['ticket']['category_hint'] == 'Platform'
+        assert content['evidence'] == []
         response = decision_response()
         output = response['output'][0]['content'][0]
         decision = json.loads(output['text'])
-        decision['diagnostic_checks'] = {
-            'KB-VPN': {'status': 'confirmed', 'fact_index': 1},
-            'KB-ANOTHER': {'status': 'irrelevant', 'fact_index': None},
-        }
         decision['priority_signals'] = {
             'impact': {'level': 'medium', 'fact_index': 2},
             'urgency': {'level': 'low', 'fact_index': 999},
@@ -121,9 +138,7 @@ def test_structured_diagnostics_require_a_decision_for_each_candidate(monkeypatc
         return httpx.Response(200, json=response)
 
     provider = configured(monkeypatch, handler)
-    evidence = [source(assess_diagnostic=True), source(id='KB-ANOTHER', assess_diagnostic=True)]
-    result = provider.classify({'description': 'VPN connection failed.', 'business_context': 'One team is blocked.'}, evidence,
-                               load_taxonomy(), lambda *args: True)
-    assert result['diagnostic_checks']['KB-VPN']['fact_index'] == 1
+    result = provider.classify({'description': 'VPN connection failed.', 'category_hint': 'Platform',
+                                'business_context': 'One team is blocked.'}, [], load_taxonomy(), lambda *args: True)
     assert result['priority_signals']['impact']['ticket_excerpt'] == 'One team is blocked.'
     assert result['priority_signals']['urgency'] is None

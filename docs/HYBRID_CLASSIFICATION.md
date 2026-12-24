@@ -1,4 +1,6 @@
-# Hybrid ticket classification
+# Historical hybrid classification benchmark
+
+The live API now uses [provider intake before retrieval](ARCHITECTURE.md). This page describes the earlier classifier retained for offline comparisons.
 
 Implemented for the agreed FR-01/FR-05 improvement. The existing classification output remains in each immutable analysis snapshot. Priority still comes from the impact/urgency matrix; resolution safeguards remain independent.
 

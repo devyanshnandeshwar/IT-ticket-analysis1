@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.tests.test_classification import Provider
+from backend.tests.intake_fixture import Provider
 from backend.tests.test_evidence import source
 from backend.ticket_api.analysis import Analyzer
 from backend.ticket_api.main import create_app
@@ -45,7 +45,7 @@ def test_semantic_match_uses_ticket_fact_index_and_approved_steps(fact_index):
         assert result['diagnostics'][0]['source_id'] == 'KB-VPN'
 
 
-def test_invalid_category_citation_leaves_grounded_priority_and_diagnostics_usable():
+def test_invalid_intake_citation_blocks_retrieval_and_priority():
     text = INCIDENT['description']
     provider = Provider(scope='supported', evidence_ids=['fabricated'], diagnostic_checks={
         'KB-VPN': {'status': 'confirmed', 'fact_index': 2},
@@ -55,8 +55,9 @@ def test_invalid_category_citation_leaves_grounded_priority_and_diagnostics_usab
     })
     result = analyze(text, provider, business_context='All staff are blocked. No workaround exists and work must resume now.')
     assert result['classification']['validation_issue'] == 'citation_reference'
-    assert result['classification']['priority'] == 'P1'
-    assert result['resolution_paths']
+    assert result['classification']['priority'] is None
+    assert result['scope'] == 'pending_review'
+    assert not result['resolution_paths']
     assert 'fabricated' not in result['classification']['evidence_ids']
 
 
@@ -73,7 +74,7 @@ def test_failed_or_retracted_diagnostic_overrides_yes_and_model(description):
 
 
 def test_unrelated_negation_does_not_block_confirmed_diagnostic():
-    result = analyze('Staff cannot access the VPN. The profile still lists the previous gateway.')
+    result = analyze('Staff cannot access the VPN. The profile still lists the previous gateway.', Provider())
     assert result['resolution_paths']
 
 
@@ -84,7 +85,7 @@ def test_relevant_question_cannot_be_replaced_by_an_unrelated_article():
                category='Endpoint', subcategory='Printing', diagnostic_clue='the printer displays a tray warning',
                diagnostic_question='Does the printer display a tray warning?'),
     ])
-    result = Analyzer(store).analyze(INCIDENT, {}, NOW)
+    result = Analyzer(store, Provider()).analyze(INCIDENT, {}, NOW)
     assert [d['source_id'] for d in result['diagnostics']] == ['KB-VPN']
 
 
@@ -112,7 +113,7 @@ def test_assisted_api_abstains_on_vague_intake_with_provider_offline(text):
                              headers={'Idempotency-Key': 'vague-intake'})
         result = client.post(f'/api/v1/tickets/{intake.json()["id"]}/analyses', json={},
                              headers={'Idempotency-Key': 'vague-analysis'}).json()
-        assert result['scope'] == 'needs_information'
+        assert result['scope'] == ('invalid_request' if 'pizza' in text else 'needs_information')
         assert result['scope_message']
         assert result['classification']['category'] == 'unknown'
         assert result['classification']['priority'] is None
@@ -131,7 +132,7 @@ def test_denied_permission_is_a_diagnostic_fact_unless_the_reporter_retracts_it(
         diagnostic_question='Does the OS privacy panel list access as denied?',
         steps=['Allow microphone access for the approved meeting client.'],
     )
-    result = Analyzer(MemoryStore(sources=[article])).analyze(
+    result = Analyzer(MemoryStore(sources=[article]), Provider(category='Endpoint', subcategory='Audio')).analyze(
         {'description': description, 'application': 'Meetings', 'environment': 'prod'}, {}, NOW,
     )
     assert bool(result['resolution_paths']) is expected

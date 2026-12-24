@@ -21,6 +21,7 @@ OUTPUT=ROOT/'eval/synthetic-v2'
 
 def policy_hash():
     digest=hashlib.sha256()
+    digest.update((ROOT/'backend/scripts/historical_classifier.py').read_bytes())
     for name in ('analysis.py','storage.py','baseline.py','redact.py','classification.py','provider.py','features.py','frozen_classifier.py','retrieval.py','taxonomy.py','diagnostics.py','priority.py'):
         digest.update((ROOT/'backend/ticket_api'/name).read_bytes())
     digest.update((ROOT/'backend/data/supplied/sources.json').read_bytes())
@@ -49,6 +50,18 @@ def retrieval_metrics(ids, positives):
     return {'recall_at_5':len(retrieved)/len(positives),'hit_at_5':int(bool(retrieved)),'mrr_at_5':rr}
 
 
+class HistoricalAnalyzer(Analyzer):
+    """Replay the frozen local benchmark only when evaluating offline."""
+
+    def __init__(self, store, mode='hybrid'):
+        from backend.scripts.historical_classifier import HybridClassifier
+        super().__init__(store)
+        self.classifier = HybridClassifier(store, mode=mode)
+
+    def intake(self, ticket, cutoff):
+        return self.classifier.classify(ticket, [], cutoff) | {'scope': 'supported'}
+
+
 def evaluate(split, postgres=False, classification_mode='hybrid', provider=None):
     OUTPUT.mkdir(parents=True,exist_ok=True)
     raw=ROOT/'data/supplied'
@@ -65,8 +78,7 @@ def evaluate(split, postgres=False, classification_mode='hybrid', provider=None)
         if not validation_file.exists() or json.loads(validation_file.read_text())['policy_sha256']!=fingerprint:
             raise RuntimeError('Run validation with the frozen policy and same retrieval backend before test')
     store=PostgresStore(os.environ['DATABASE_URL']) if postgres else MemoryStore()
-    analyzer=Analyzer(store, provider)
-    analyzer.classifier.mode=classification_mode
+    analyzer=Analyzer(store, provider) if provider else HistoricalAnalyzer(store, classification_mode)
     baseline_cache={}
     records=[]
     skipped=0
@@ -196,10 +208,14 @@ if __name__=='__main__':
             model_identity=adapter.classification_model
             remaining=args.max_live_calls
             def classify(self,*values):
+                return self.call(adapter.classify, *values)
+            def diagnose(self,*values):
+                return self.call(adapter.diagnose, *values)
+            def call(self, operation, *values):
                 if self.remaining<=0:
                     raise BudgetExceeded()
                 self.remaining-=1
-                return adapter.classify(*values)
+                return operation(*values)
         provider=EvaluationProvider()
     elif args.classification_mode=='openai':
         parser.error('OpenAI-only evaluation requires --allow-paid-api and --max-live-calls')

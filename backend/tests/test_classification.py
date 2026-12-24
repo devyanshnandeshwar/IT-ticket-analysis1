@@ -5,6 +5,7 @@ import pytest
 from backend.ticket_api.baseline import TextBaseline
 from backend.ticket_api.storage import MemoryStore
 from backend.tests.test_evidence import source
+from backend.tests.intake_fixture import Provider
 
 NOW = datetime(2026, 12, 10, tzinfo=timezone.utc)
 
@@ -25,21 +26,8 @@ def history():
 
 
 def classifier(sources=None, policy=None):
-    from backend.ticket_api.classification import HybridClassifier
+    from backend.scripts.historical_classifier import HybridClassifier
     return HybridClassifier(MemoryStore(sources=history() if sources is None else sources), policy=policy or {})
-
-
-class Provider:
-    def __init__(self, **changes):
-        self.calls = 0
-        self.changes = changes
-
-    def classify(self, ticket, evidence, taxonomy, reserve, release=None):
-        self.calls += 1
-        return dict(category='Network', subcategory='VPN', confidence=0.99,
-                    evidence_ids=[], ticket_excerpt='VPN', needs_clarification=False,
-                    missing_information=[], explanation='Ticket explicitly concerns VPN access.',
-                    model='fake', usage={'input_tokens': 10, 'output_tokens': 5}) | self.changes
 
 
 def test_classification_calls_provider_without_resolution_sources_and_labels_confidence():
@@ -138,21 +126,22 @@ def test_restricted_sources_never_train_classifier():
 
 def test_model_generation_cannot_overwrite_classification():
     from backend.ticket_api.analysis import Analyzer
-    class ResolutionProvider:
+    class ResolutionProvider(Provider):
         def generate(self, *args):
             return {'category': 'Endpoint', 'subcategory': 'Printing', 'confidence': .99,
                     'recommendations': [{'source_id': 'KB-VPN', 'step_indexes': [0]}]}, 'fake', 'fake'
     result = Analyzer(MemoryStore(sources=[source()]), ResolutionProvider()).analyze(
         {'description': 'VPN error 809', 'application': 'VPN', 'environment': 'prod'}, {}, NOW)
     assert result['classification']['category'] == 'Network'
-    assert result['classification']['confidence'] is None
+    assert result['classification']['confidence'] == 0.99
     assert result['resolution_paths']
 
 
 def test_taxonomy_matches_supplied_labels_and_frozen_baseline_abstains_from_acceptance():
     import csv
     from pathlib import Path
-    from backend.ticket_api.classification import HybridClassifier, load_taxonomy
+    from backend.scripts.historical_classifier import HybridClassifier
+    from backend.ticket_api.taxonomy import load_taxonomy
     rows = list(csv.DictReader((Path(__file__).parents[2] / 'data/supplied/taxonomy.csv').open()))
     assert {(r['category'], r['subcategory']) for r in rows} == {
         (r['category'], r['subcategory']) for r in load_taxonomy()['labels']}

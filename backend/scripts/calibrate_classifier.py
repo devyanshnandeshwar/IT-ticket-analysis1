@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from backend.scripts.import_dataset import load_csv, utc
-from backend.ticket_api.classification import DATA, VERSION, HybridClassifier
+from backend.scripts.historical_classifier import DATA, VERSION, HybridClassifier
 from backend.ticket_api.storage import MemoryStore
 
 ROOT = Path(__file__).parents[2]

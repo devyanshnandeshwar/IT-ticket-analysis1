@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.tests.test_classification import Provider
+from backend.tests.intake_fixture import Provider
 from backend.ticket_api.main import create_app
 from backend.ticket_api.priority import assess_priority
 from backend.ticket_api.storage import MemoryStore

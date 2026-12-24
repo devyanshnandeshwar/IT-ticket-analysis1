@@ -1,3 +1,4 @@
+from backend.tests.intake_fixture import Provider as IntakeProvider
 from datetime import datetime, timezone
 
 import pytest
@@ -24,24 +25,24 @@ def test_semantic_match_with_confirmed_diagnostic_can_support_paraphrase_without
                            semantic_match=True, diagnostic_question='Is the prior endpoint selected?', diagnostic_clue='prior endpoint selected')]
     ticket = {'description':'Staff pages time out', 'application':'VPN', 'environment':'prod',
               'diagnostic_answers':{'KB-VPN':'yes'}}
-    result = Analyzer(SemanticStore(sources=[])).analyze(ticket, {}, NOW)
+    result = Analyzer(SemanticStore(sources=[]), IntakeProvider()).analyze(ticket, {}, NOW)
     assert result['resolution_paths']
     ticket['diagnostic_answers']={'KB-VPN':'no'}
-    assert not Analyzer(SemanticStore(sources=[])).analyze(ticket, {}, NOW)['resolution_paths']
+    assert not Analyzer(SemanticStore(sources=[]), IntakeProvider()).analyze(ticket, {}, NOW)['resolution_paths']
 
 
 def test_semantic_match_alone_does_not_approve_unvalidated_procedure():
     class SemanticStore(MemoryStore):
         def search(self, *args, **kwargs):
             return [source(title='VPN', text='remote tunnel', score=.02, semantic_match=True)]
-    result = Analyzer(SemanticStore(sources=[])).analyze(
+    result = Analyzer(SemanticStore(sources=[]), IntakeProvider()).analyze(
         {'description':'coffee leaking', 'application':'VPN','environment':'prod'}, {}, NOW)
     assert not result['resolution_paths']
 
 
 def test_failed_resolution_never_becomes_a_fix_even_if_reviewed():
     failed = source(source_type='ticket', resolution_success=False)
-    result = Analyzer(MemoryStore(sources=[failed])).analyze(
+    result = Analyzer(MemoryStore(sources=[failed]), IntakeProvider()).analyze(
         {'description':'VPN error 809', 'application':'VPN','environment':'prod'}, {}, NOW)
     assert not result['resolution_paths']
     assert result['warnings']
@@ -63,7 +64,7 @@ def test_embedding_contract_rejects_wrong_dimension():
 
 def test_already_failed_action_is_not_recommended_again():
     article = source(steps=['Confirm the gateway.', 'Import the approved gateway profile.', 'Verify access.'])
-    result = Analyzer(MemoryStore(sources=[article])).analyze(
+    result = Analyzer(MemoryStore(sources=[article]), IntakeProvider()).analyze(
         {'description':'VPN error 809. Already attempted without resolving the symptom: Import the approved gateway profile. Please reassess before repeating it.',
          'application':'VPN','environment':'prod'}, {}, NOW)
     assert not result['resolution_paths']
@@ -80,7 +81,7 @@ def test_uncertain_or_denied_clue_never_authorizes_semantic_procedure(descriptio
         def search(self,*args,**kwargs):
             return [source(title='VPN gateway',text='remote profile',score=.02,semantic_match=True,
                            diagnostic_question='Is the prior endpoint selected?',diagnostic_clue='prior endpoint selected')]
-    result=Analyzer(SemanticStore(sources=[])).analyze(
+    result=Analyzer(SemanticStore(sources=[]), IntakeProvider()).analyze(
         {'description':description,'application':'VPN','environment':'prod'}, {},NOW)
     assert not result['resolution_paths']
     assert bool(result['diagnostics']) == ('is false' not in description)

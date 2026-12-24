@@ -1,7 +1,9 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from .taxonomy import load_taxonomy
 
 
 class Input(BaseModel):
@@ -19,6 +21,15 @@ class TicketInput(Input):
     impact: Literal['high', 'medium', 'low'] | None = None
     urgency: Literal['high', 'medium', 'low'] | None = None
     handling_mode: Literal['manual', 'assisted'] = 'assisted'
+
+    category_hint: str = Field(default='', max_length=100)
+
+    @field_validator('category_hint')
+    @classmethod
+    def supported_category(cls, value):
+        if value and not any(row['category'] == value for row in load_taxonomy()['labels']):
+            raise ValueError('Unsupported category hint')
+        return value
 
 
 class Filters(Input):
