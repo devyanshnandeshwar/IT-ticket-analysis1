@@ -151,8 +151,10 @@ label {
 
 .landing-flow {
   display: grid;
-  align-content: center;
-  gap: var(--spacing-5);
+  place-content: center;
+  grid-template-columns: minmax(0, 36rem);
+  text-align: center;
+  gap: clamp(1.5rem, 4svh, 2.5rem);
   min-inline-size: 0;
   padding: clamp(var(--spacing-5), 4.1vw, var(--spacing-12));
   background: var(--relay-paper);
@@ -170,6 +172,12 @@ label {
   font-size: clamp(1.75rem, 3vw, 2.75rem);
   line-height: 1.1;
   letter-spacing: -0.027em;
+}
+
+.landing-flow p {
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: balance;
 }
 
 .flow-graph {
@@ -229,7 +237,7 @@ label {
 }
 
 .flow-branch {
-  block-size: var(--spacing-8);
+  block-size: clamp(2rem, 5svh, 3rem);
 }
 
 .flow-branch::before,
@@ -259,7 +267,7 @@ label {
 }
 
 .flow-stem {
-  block-size: var(--spacing-5);
+  block-size: clamp(1.5rem, 3.5svh, 2rem);
 }
 
 .flow-stem::before {
@@ -275,8 +283,10 @@ label {
 .flow-detail {
   display: grid;
   align-content: start;
-  gap: var(--spacing-3);
-  min-block-size: 8rem;
+  gap: var(--spacing-5);
+  min-block-size: 8.5rem;
+  inline-size: min(100%, 32rem);
+  justify-self: center;
 }
 
 .flow-divider {
@@ -284,12 +294,16 @@ label {
 }
 
 .flow-copy h3 {
-  font-size: 1.1875rem;
+  font-size: 1.25rem;
   line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
-.flow-copy p {
-  max-inline-size: 56ch;
+@media (max-width: 30rem), (50rem <= width < 62rem) {
+  .flow-detail {
+    min-block-size: 11rem;
+  }
 }
 
 @media (min-width: 50rem) {

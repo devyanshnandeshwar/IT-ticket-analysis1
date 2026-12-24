@@ -19,7 +19,7 @@ const steps = {
     icon: ClipboardList,
     title: "VPN connects, but private sites won’t load",
     description:
-      "The analyst starts with a title and description. They can add who is affected, the VPN client version, and any workaround already tried.",
+      "The analyst logs the symptoms, who’s affected, the VPN client version, and what they’ve already tried.",
   },
   triage: {
     label: "Triage",
@@ -40,7 +40,7 @@ const steps = {
     icon: ShieldCheck,
     title: "Check the evidence before acting",
     description:
-      "The analyst checks the cited steps against the affected client version. If the evidence is insufficient, Relay asks for clarification or suggests escalation.",
+      "The analyst checks that the guidance fits the VPN client version. If evidence is missing, Relay can suggest escalation.",
   },
   outcome: {
     label: "Record outcome",
@@ -86,7 +86,7 @@ export function LandingFlow() {
           How Relay works
         </Heading>
         <Text as="p" color="secondary">
-          Select a step to follow an example VPN ticket.
+          Select a step to follow a sample VPN ticket.
         </Text>
       </header>
       <section
@@ -113,7 +113,7 @@ export function LandingFlow() {
         className="flow-detail"
       >
         <BoardDivider className="flow-divider" />
-        <VStack className="flow-copy" gap={1}>
+        <VStack className="flow-copy" gap={2} hAlign="center">
           <Heading level={3} weight="semibold">
             {step.title}
           </Heading>
