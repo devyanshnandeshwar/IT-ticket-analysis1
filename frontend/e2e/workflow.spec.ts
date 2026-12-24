@@ -226,7 +226,7 @@ test("classification review preserves the prediction and persists an analyst cor
     page.getByRole("heading", { name: "Review classification", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("uncalibrated local probability", { exact: true }),
+    page.getByText("uncalibrated model self-report", { exact: true }),
   ).toBeVisible();
   await page
     .getByLabel("Classification decision", { exact: true })
@@ -255,7 +255,7 @@ test("classification review preserves the prediction and persists an analyst cor
   const audit = await (await auditPromise).json();
   expect(audit.analysis.classification.subcategory).toBe("VPN");
   expect(audit.analysis.classification.confidence_kind).toBe(
-    "uncalibrated local probability",
+    "uncalibrated model self-report",
   );
   expect(audit.analysis.classification.requires_review).toBe(true);
   expect(audit.analysis.classification.automatic_accepted).toBe(false);
@@ -372,6 +372,9 @@ test("ticket intake shows supported categories and vague analysis withholds advi
   await expect(
     topics.getByText("Payroll evidence is restricted", { exact: false }),
   ).toBeVisible();
+  const hint = page.getByLabel("Category (optional)", { exact: true });
+  await expect(hint).toHaveValue("");
+  await hint.selectOption("Platform");
   await page.getByLabel("Ticket title").fill("My computer cant eat pizza");
   await page.getByLabel("Description and symptoms").fill("It can’t eat pizza.");
   await page
@@ -381,7 +384,7 @@ test("ticket intake shows supported categories and vague analysis withholds advi
     .getByRole("button", { name: "Analyze ticket", exact: true })
     .click();
   await expect(
-    page.getByRole("status").filter({ hasText: "More details needed" }),
+    page.getByRole("status").filter({ hasText: "Unsupported request" }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Suggested resolution paths" }),
@@ -389,4 +392,27 @@ test("ticket intake shows supported categories and vague analysis withholds advi
   await expect(
     page.getByRole("heading", { name: "Retrieved evidence" }),
   ).toHaveCount(0);
+});
+
+test("shared budget updates in an idle workspace without reloading", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open ticket dashboard" }).click();
+  const bar = page.getByRole("progressbar", {
+    name: "Daily token budget used",
+  });
+  await expect(bar).toBeVisible();
+  const before = Number(await bar.getAttribute("value"));
+  const other = await context.newPage();
+  await other.goto("/workspace/");
+  await createTicket(other);
+  await other
+    .getByRole("button", { name: "Analyze ticket", exact: true })
+    .click();
+  await expect(bar).toHaveAttribute("value", String(before + 10), {
+    timeout: 10000,
+  });
+  await expect(page.getByText("AI · test-model")).toBeVisible();
 });

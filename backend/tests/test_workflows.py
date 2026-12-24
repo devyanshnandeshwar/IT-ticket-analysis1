@@ -189,7 +189,7 @@ def test_classification_reviews_preserve_predictions_and_validate_taxonomy():
 def test_classification_api_retry_calls_provider_once_without_knowledge_articles():
     from backend.ticket_api.main import create_app
     from backend.ticket_api.storage import MemoryStore
-    from backend.tests.test_classification import Provider
+    from backend.tests.intake_fixture import Provider
     provider = Provider()
     client = TestClient(create_app(store=MemoryStore(sources=[]), provider=provider))
     client.headers['Authorization'] = 'Bearer ' + client.post('/api/v1/sessions').json()['token']

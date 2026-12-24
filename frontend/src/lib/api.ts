@@ -5,6 +5,7 @@ export type Ticket = {
   title: string;
   description: string;
   business_context?: string;
+  category_hint?: string;
   application: string;
   application_version: string;
   impact: string | null;
@@ -74,6 +75,7 @@ export type Analysis = {
     confidence_kind: string;
     evidence_strength: string;
     route?: string;
+    model?: string | null;
     routing_reason?: string;
     requires_review?: boolean;
     basis?: string;
@@ -88,7 +90,12 @@ export type Analysis = {
   warnings: string[];
   disposition: string;
   scope?:
-    "supported" | "needs_information" | "out_of_scope" | "invalid_request";
+    | "supported"
+    | "needs_information"
+    | "out_of_scope"
+    | "invalid_request"
+    | "pending_review"
+    | "hardware_review";
   scope_message?: string | null;
   retrieval_mode: string;
   provider: string;

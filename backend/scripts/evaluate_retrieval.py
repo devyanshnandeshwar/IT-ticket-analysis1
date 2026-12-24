@@ -8,9 +8,9 @@ from statistics import mean
 from time import perf_counter
 
 from backend.scripts.audit_splits import ROOT, audit
-from backend.scripts.evaluate import retrieval_metrics
+from backend.scripts.evaluate import HistoricalAnalyzer, retrieval_metrics
 from backend.scripts.import_dataset import load_csv, utc
-from backend.ticket_api.analysis import Analyzer, diagnostic_confirmed
+from backend.ticket_api.analysis import diagnostic_confirmed
 from backend.ticket_api.privacy import clean
 from backend.ticket_api.storage import MemoryStore, eligible, ranked, tokens
 
@@ -45,7 +45,7 @@ def aggregate(records):
 
 
 def score(store, rows, gold_sources, kb_gold, ticket_gold, candidate_limit=20):
-    analyzer = Analyzer(store)
+    analyzer = HistoricalAnalyzer(store)
     records = []
     for row in rows:
         cutoff = datetime.fromisoformat(utc(row['created_at']))
@@ -117,7 +117,7 @@ def evaluate():
                         'bm25':score(store,rows,sources,kb_gold,by_id,selected)}
     challenges = json.loads((ROOT/'eval/retraining/challenges.json').read_text())
     challenge_results = []
-    analyzer = Analyzer(store)
+    analyzer = HistoricalAnalyzer(store)
     for case in challenges['cases']:
         started=perf_counter()
         result=analyzer.analyze(case['ticket'],{},datetime.fromisoformat('2026-12-10T00:00:00+00:00'))

@@ -1,3 +1,4 @@
+from backend.tests.intake_fixture import Provider as IntakeProvider
 from datetime import datetime, timezone
 
 NOW = datetime(2026, 12, 10, tzinfo=timezone.utc)
@@ -16,7 +17,7 @@ def test_unreviewed_private_future_and_wrong_environment_are_not_resolution_sour
     from backend.ticket_api.analysis import Analyzer
     from backend.ticket_api.storage import MemoryStore
     for change in [{'reviewed': False}, {'visibility': 'private'}, {'available_at': '2027-01-01T00:00:00+00:00'}, {'environment': 'dev'}]:
-        a = Analyzer(MemoryStore(sources=[source(**change)]))
+        a = Analyzer(MemoryStore(sources=[source(**change)]), IntakeProvider())
         r = a.analyze({'id':'x', 'description':'VPN error 809', 'application':'VPN','environment':'prod'}, {}, NOW)
         assert r['resolution_paths'] == []
         if change.get('visibility') == 'private' or 'available_at' in change:
@@ -26,7 +27,7 @@ def test_unreviewed_private_future_and_wrong_environment_are_not_resolution_sour
 def test_insufficient_model_evidence_suppresses_paths_even_when_confident():
     from backend.ticket_api.analysis import Analyzer
     from backend.ticket_api.storage import MemoryStore
-    class Provider:
+    class Provider(IntakeProvider):
         def generate(self, *args):
             return {'category':'Network','subcategory':'VPN','confidence':0.99,'insufficient_evidence':True,
                     'recommendations':[{'source_id':'KB-VPN','step_indexes':[0]}]}, 'test', 'fake'
@@ -39,7 +40,7 @@ def test_insufficient_model_evidence_suppresses_paths_even_when_confident():
 def test_model_cannot_introduce_actions_and_every_step_has_exact_source():
     from backend.ticket_api.analysis import Analyzer
     from backend.ticket_api.storage import MemoryStore
-    class Provider:
+    class Provider(IntakeProvider):
         def generate(self, *args):
             return {'category':'Network','subcategory':'VPN','confidence':0.9,
                     'recommendations':[{'source_id':'KB-VPN','step_indexes':[0], 'steps':['Delete production data']}]}, 'test', 'fake'
@@ -78,13 +79,13 @@ def test_duplicate_is_only_candidate_and_all_filters_apply():
 def test_provider_failure_is_visible_and_low_confidence_cannot_recommend():
     from backend.ticket_api.analysis import Analyzer
     from backend.ticket_api.storage import MemoryStore
-    class Broken:
+    class Broken(IntakeProvider):
         def generate(self, *args):
             raise TimeoutError('unavailable')
     ticket = {'description':'VPN error 809', 'application':'VPN', 'environment':'prod'}
     result = Analyzer(MemoryStore(sources=[source()]), Broken()).analyze(ticket, {}, NOW)
     assert result['degraded'] and result['resolution_paths']
-    class Uncertain:
+    class Uncertain(IntakeProvider):
         def generate(self, *args):
             return {'confidence':0.1,'recommendations':[{'source_id':'KB-VPN','step_indexes':[0]}]}, 'test','fake'
     assert not Analyzer(MemoryStore(sources=[source()]), Uncertain()).analyze(ticket, {}, NOW)['resolution_paths']
@@ -93,7 +94,7 @@ def test_provider_failure_is_visible_and_low_confidence_cannot_recommend():
 def test_missing_environment_requests_clarification_without_paths():
     from backend.ticket_api.analysis import Analyzer
     from backend.ticket_api.storage import MemoryStore
-    result = Analyzer(MemoryStore(sources=[source()])).analyze({'description':'VPN error 809','application':'VPN'}, {}, NOW)
+    result = Analyzer(MemoryStore(sources=[source()]), IntakeProvider()).analyze({'description':'VPN error 809','application':'VPN'}, {}, NOW)
     assert not result['resolution_paths']
     assert 'Which environment is affected?' in result['questions']
 
@@ -102,7 +103,7 @@ def test_dataset_article_requires_exact_version_and_diagnostic_confirmation():
     from backend.ticket_api.analysis import Analyzer
     from backend.ticket_api.storage import MemoryStore
     article = source(applicable_versions=['5.2'], diagnostic_question='Is the old gateway configured?', diagnostic_clue='old gateway is configured')
-    analyzer = Analyzer(MemoryStore(sources=[article]))
+    analyzer = Analyzer(MemoryStore(sources=[article]), IntakeProvider())
     ticket = {'description':'VPN error 809','application':'VPN','environment':'prod','application_version':'5.1'}
     assert not analyzer.analyze(ticket,{},NOW)['resolution_paths']
     ticket['application_version']='5.2'
@@ -116,7 +117,7 @@ def test_dataset_article_requires_exact_version_and_diagnostic_confirmation():
 def test_analysis_never_uses_history_resolved_after_intake():
     from backend.ticket_api.analysis import Analyzer
     from backend.ticket_api.storage import MemoryStore
-    analyzer = Analyzer(MemoryStore(sources=[source(available_at='2026-12-01T00:00:00+00:00')]))
+    analyzer = Analyzer(MemoryStore(sources=[source(available_at='2026-12-01T00:00:00+00:00')]), IntakeProvider())
     result=analyzer.analyze({'description':'VPN error 809','application':'VPN','environment':'prod','created_at':'2026-01-01T00:00:00+00:00'}, {}, NOW)
     assert not result['kb_matches']
 

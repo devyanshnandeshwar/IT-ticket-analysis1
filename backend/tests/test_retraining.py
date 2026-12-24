@@ -87,7 +87,7 @@ def test_frozen_baseline_temporal_gate_and_integrity(tmp_path):
 
 
 def test_requests_never_fit_models(monkeypatch):
-    from backend.ticket_api.classification import HybridClassifier
+    from backend.scripts.historical_classifier import HybridClassifier
     from backend.ticket_api.storage import MemoryStore
     from backend.ticket_api.baseline import TextBaseline
     from backend.tests.test_evidence import source
@@ -126,7 +126,7 @@ def test_candidate_artifact_checksum_checked_before_loading(tmp_path):
 
 
 def test_model_abstains_after_corpus_activation_changes():
-    from backend.ticket_api.classification import HybridClassifier
+    from backend.scripts.historical_classifier import HybridClassifier
     from backend.ticket_api.storage import MemoryStore
     store=MemoryStore()
     engine=HybridClassifier(store)

@@ -16,7 +16,7 @@ The problem statement defines FR-01 through FR-09. Next.js, Render, Cloudflare, 
 | API | FastAPI, Pydantic 2, Uvicorn, Python 3.13 | Render Python web service |
 | Persistence | PostgreSQL with psycopg connection pool; versioned SQL migrations | Supabase PostgreSQL |
 | Retrieval | PostgreSQL full-text search and optional pgvector cosine ranking, reciprocal-rank fusion | Same Supabase database |
-| AI | Local Naive Bayes classifier, validation-bin confidence, selective structured OpenAI classification; optional source-step selection | Server-side API calls from Render |
+| AI | Groq intake and grounded diagnostic checks through an OpenAI-compatible adapter | Server-side API calls from Render |
 | Embeddings | Optional `text-embedding-3-small`, explicitly 1,536 dimensions | Stored in pgvector |
 | No-key behavior | Extractive source steps with visible degraded mode and human-review requirement | No model call |
 | Baseline/evaluation | Historical-only word-count Naive Bayes baseline and deterministic scoring scripts | Local development / CI |
@@ -34,7 +34,9 @@ flowchart TD
     UI -->|Opaque bearer session + idempotency key| API[FastAPI on Render]
     API --> Validate[Validate and redact intake]
     Validate --> Scope[Establish session and evidence access]
-    Scope --> Retrieve[Filter history and KB before ranking]
+    Scope --> Intake[Validate symptom, taxonomy and priority evidence]
+    Intake -->|unsupported, unclear or unavailable| Result
+    Intake -->|supported| Retrieve[Filter history and KB before ranking]
     Retrieve <--> DB[(Supabase PostgreSQL + pgvector)]
     Retrieve --> Gate[Check article approval, version, diagnostic clue and permission]
     Gate --> AI[Optional model selects existing source IDs and step sequences]
@@ -55,11 +57,13 @@ flowchart TD
 3. Analysis retrieves only demo-visible evidence available at the ticket's original creation time. Known application/environment cannot be overridden by analysis filters.
 4. Full-text and optional vector ranks are fused. Up to five KB and five historical results are returned. Ranking scores are not calibrated probabilities. Similarity alone never confirms a duplicate.
 
-Classification runs independently: available historical text trains the local model; a versioned validation policy and evidence agreement determine whether an OpenAI call is needed. Structured classifications are taxonomy/evidence checked. Uncalibrated model results require analyst review. Daily classification reservations are shared through PostgreSQL. See [classification design and measured limitations](HYBRID_CLASSIFICATION.md).
+Before retrieval, Relay screens clear non-incidents and asks the configured model to validate scope against current ticket facts. A category hint cannot authorize a search or force a label. Unavailable intake leaves the ticket pending review. A second budgeted call checks applicable diagnostic conditions against numbered facts. It cannot change category or priority. The historical classifier lives in offline benchmark scripts.
+
+Authenticated clients use `GET /api/v1/budget?stream=true` for server-sent events every two seconds. The snapshot includes model, provider, shared token reservations, cap and next UTC reset. Reservations include in-flight calls and are reconciled against reported usage. Failed requests can retain their conservative reservation. A provider rate limit may apply independently.
 
 5. Article eligibility requires Approved/current review status, exact compatible application version, and a confirmed diagnostic clue. Medium-risk/service-owner steps are escalated. Failed historical attempts and workarounds are displayed as outcome warnings, never promoted into durable fixes.
 6. The optional model selects retrieved source IDs and step indexes. The server requires the complete original step sequence and copies the source text itself. A model cannot introduce a command or omit prerequisites. Low model self-confidence or insufficient evidence suppresses recommendations.
-7. Without a model response, applicable source steps are shown in clearly labelled extractive mode. Missing applicability evidence produces clarification or escalation. Model self-confidence is labelled uncalibrated; absent confidence stays null.
+7. After validated intake, a failed diagnostic check leaves only independently verified evidence eligible for extractive steps. Missing applicability evidence produces clarification or escalation. Model self-confidence is labelled uncalibrated; absent confidence stays null.
 8. The input, diagnostic answers, filters, full evidence snapshots, result, policy version and provider/model are persisted as an analysis. The first supported recommendation sets `recommended_at`; reanalysis never resets `created_at`.
 9. Feedback is checked against targets in that analysis. Resolution requires a separate event with a verification note. Retried writes return their original response; changed payloads under an existing key return 409.
 
@@ -80,7 +84,7 @@ The runtime source set contains exactly 1,000 historical records and 48 articles
 
 The importer does not expose held-out categories, causes, duplicate group IDs, reviewer answers or outcome timestamps to prediction. All historical outcomes, approvals, people-free reports and timing fields are simulated. `Resolved` does not imply `resolution_success=true`; historical notes are evidence only. In this supplied corpus, recommendation steps come from applicable Approved KB articles.
 
-Classifier training uses only Normal, Historical, Resolved rows available at intake. Local probabilities are adjusted using validation-bin observations only after the calibration timestamp and only for a matching corpus/taxonomy. Earlier evaluation tickets stay uncalibrated. The original baseline remains a separate comparison; a historical-only snapshot is written under ignored `backend/artifacts/` for inspection. Validation labels calibrate confidence; test labels and reviewer answers never enter the predictor. The temporal availability assumption for validation annotations is documented in the classification design.
+Offline classifier training uses only Normal, Historical, Resolved rows available at intake. Local probabilities are adjusted using validation-bin observations only after the calibration timestamp and only for a matching corpus/taxonomy. Earlier evaluation tickets stay uncalibrated. The original baseline remains a separate comparison; a historical-only snapshot is written under ignored `backend/artifacts/` for inspection. Validation labels calibrate confidence; test labels and reviewer answers never enter the predictor. The temporal availability assumption for validation annotations is documented in the classification design.
 
 ## Persistence and API contracts
 

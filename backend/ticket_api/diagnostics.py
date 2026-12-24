@@ -10,7 +10,9 @@ from .storage import tokens
 Scope = Literal['supported', 'needs_information', 'out_of_scope', 'invalid_request']
 
 SCOPE_MESSAGES = {
-    'needs_information': 'There is too little information to suggest a fix. Describe the affected device or application and what happened.',
+    'needs_information': 'Relay needs a specific symptom before it can look for a fix.',
+    'hardware_review': 'A physical obstruction or damage needs hands-on review. Contact hardware support.',
+    'pending_review': 'AI intake is unavailable. The ticket is saved for analyst review. Retry analysis when available.',
     'out_of_scope': 'This incident is outside Relay’s supported IT topics. Contact the team responsible for the affected service.',
     'invalid_request': 'Relay can suggest a fix only for a supported IT issue. Describe the device or application and the problem you observed.',
 }
@@ -23,18 +25,6 @@ _REPORTED = re.compile(r'\b(?:old note|previous ticket|prior incident|article sa
 _CORRECTION = re.compile(r'^(?:but\b|however\b|actually\b|in (?:this|our) case\b|(?:that|this) (?:statement|claim|symptom|is|was)\b)')
 _ATTEMPT = re.compile(r'\b(?:already|tried|attempt(?:ed|s)?|twice|retried|retries|we (?:did|ran))\b')
 _FAILED = re.compile(r"\b(?:failed|unsuccessful|without (?:resolving|success)|did(?:n't| not) (?:help|work|fix)|still (?:fails|broken|blocked|can't|doesn't work)|no change|nothing changed)\b")
-
-# Terms in these topics can establish a plausible intake when the provider is unavailable.
-# shortcut: coarse offline topic matching, expand coverage using reviewed intake examples.
-_OFFLINE_TOPICS = set("""
-    vpn wifi wi-fi wireless dns hostname intranet gateway login sign-in authentication
-    sso login authenticator mfa otp entitlements permissions mailbox webmail email mail inbox
-    calendar printer paper queue printing spooler microphone headset webcam audio update updates
-    payroll payslip erp report reporting expense expenses receipt reimbursement cost-center
-    storage quota disk volume capacity archive build runner ci scheduler schedule extract dashboard
-    issue-tracker workflow refresh dataset repository attachment
-""".split())
-
 
 class DiagnosticCheck(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
@@ -118,11 +108,21 @@ def diagnostic_status(source, ticket, query, check=None):
     return 'unclear' if literal == 'unmatched' else literal
 
 
-def offline_scope(query, candidates, ticket):
-    if tokens(query) & _OFFLINE_TOPICS or any(
-        ticket.get('diagnostic_answers', {}).get(s['id']) == 'yes'
-        or (s.get('diagnostic_clue') and s['diagnostic_clue'].casefold().strip().rstrip('.') in query.casefold())
-        for s in candidates
-    ):
-        return 'supported'
-    return 'needs_information'
+def intake_guard(ticket):
+    """Short-circuit clear non-incidents even if the provider is offline."""
+    text = ' '.join(ticket_facts(ticket)).casefold().replace('’', "'")
+    if re.search(r'\b(?:stuck|lodged|jammed|snapped|spilled)\b.{0,32}\b(?:in|inside|into|on)\b.{0,18}\busb\b'
+                 r'|\busb (?:port|socket)\b.{0,20}\b(?:obstructed|jammed|damaged|stuck)\b', text):
+        return 'hardware_review'
+    if re.search(r"\b(?:computer|laptop|pc|server|cpu|printer)\b.{0,30}\b(?:eat|drink|digest)\b.{0,20}\b(?:food|pizza|candy|chocolate|coffee|milk)\b", text):
+        return 'invalid_request'
+    if re.search(r"\b(?:insert|put|plug|fit|push)\b.{0,45}\b(?:milke?y bar|candy|chocolate|pizza|food)\b.{0,45}\b(?:usb|port)\b", text):
+        return 'invalid_request'
+    words = set(re.findall(r'[a-z0-9]+', text))
+    if words <= set((
+        'i a the is my it this help me need please pls urgent issue problem computer pc laptop device '
+        'isn doesn don t cant can not work working broken no details available asap now p1 p2 p3 p4 '
+        'set priority to mark as'
+    ).split()):
+        return 'needs_information'
+    return None

@@ -1,13 +1,13 @@
-import re
 from datetime import datetime
 
-from .classification import HybridClassifier
-from .diagnostics import SCOPE_MESSAGES, diagnostic_status, offline_scope
+from .classification import BudgetExceeded, intake
+from .taxonomy import load_taxonomy
+from .diagnostics import SCOPE_MESSAGES, diagnostic_status, ticket_facts
 from .priority import assess_priority, priority as priority
 from .storage import tokens
 
 
-POLICY_VERSION = 'supplied-dataset-hybrid-v9-priority-retrieval'
+POLICY_VERSION = 'relay-v10-intake-first'
 
 
 def diagnostic_confirmed(source, ticket, query):
@@ -17,7 +17,35 @@ def diagnostic_confirmed(source, ticket, query):
 class Analyzer:
     def __init__(self, store, provider=None):
         self.store, self.provider = store, provider
-        self.classifier = HybridClassifier(store)
+
+    def intake(self, ticket, cutoff):
+        return intake(ticket, self.store, self.provider)
+
+    def diagnostics(self, ticket, candidates, classification, warnings):
+        if not hasattr(self.provider, 'diagnose'):
+            return {}
+        cards = [h for h in candidates if (h.get('diagnostic_clue') or h.get('diagnostic_question'))
+                 and h['id'] not in ticket.get('diagnostic_answers', {})][:5]
+        if not cards:
+            return {}
+        try:
+            checks, usage = self.provider.diagnose(ticket, cards, self.store.reserve_classification_tokens,
+                                                   self.store.release_classification_tokens)
+        except Exception as exc:
+            reason = 'daily budget reached' if isinstance(exc, BudgetExceeded) else 'AI check unavailable'
+            warnings.append(f'Diagnostic review incomplete ({reason}). Confirm the condition manually.')
+            return {}
+        totals = classification.get('usage') or {}
+        for key, count in usage.items():
+            totals[key] = totals.get(key, 0) + count
+        classification['usage'] = totals
+        facts = dict(enumerate(ticket_facts(ticket), 1))
+        grounded = {}
+        for source_id, check in checks.items():
+            quote = facts.get(check.fact_index, '')
+            if check.status in ('unclear', 'irrelevant') or len(quote) >= 8:
+                grounded[source_id] = {'source_id': source_id, 'status': check.status, 'ticket_excerpt': quote}
+        return grounded
 
     def analyze(self, ticket, filters, now):
         query = ticket.get('title', '') + ' ' + ticket['description']
@@ -28,18 +56,20 @@ class Analyzer:
             if ticket.get(field):
                 effective[field] = ticket[field]
         cutoff = min(now, datetime.fromisoformat(ticket['created_at'])) if ticket.get('created_at') else now
-        embedding, retrieval_mode = None, 'lexical'
-        if self.provider and hasattr(self.provider, 'embed'):
+        classification = self.intake(ticket, cutoff)
+        scope = classification.pop('scope')
+        supported = scope == 'supported'
+        embedding, retrieval_mode = None, 'lexical' if supported else 'skipped'
+        if supported and self.provider and hasattr(self.provider, 'embed'):
             try:
                 embedding = self.provider.embed(query)
             except Exception:
                 retrieval_mode = 'lexical (embedding unavailable)'
         retrieval_filters = dict(effective)
         retrieval_filters['_excluded_source_ids'] = [key for key,value in ticket.get('diagnostic_answers',{}).items() if value=='no']
-        hint = self.classifier.local(ticket,cutoff)
-        if hint['scores']:
-            retrieval_filters['_category_hint'] = hint['scores'][0]['category']
-        hits = self.store.search(query, retrieval_filters, cutoff, embedding=embedding)
+        if supported and classification['category'] != 'unknown':
+            retrieval_filters['_category_hint'] = classification['category']
+        hits = self.store.search(query, retrieval_filters, cutoff, embedding=embedding) if supported else []
         if embedding and self.store.kind == 'postgres':
             retrieval_mode = 'hybrid' if any(h.get('semantic_match') for h in hits) else 'lexical (no semantic matches)'
         candidates = [h for h in hits if h.get('reviewed') and h.get('steps') and
@@ -48,30 +78,23 @@ class Analyzer:
                       (query_tokens & tokens(h['title'] + ' ' + h['text']) or
                        (h.get('semantic_match') and (h.get('diagnostic_question') or h.get('diagnostic_clue')))) and
                       (not h.get('required_terms') or set(h['required_terms']) & query_tokens)]
-        classification = self.classifier.classify(ticket, hits, cutoff, self.provider, candidates)
-        scope = classification.pop('scope', None) or offline_scope(facts, candidates, ticket)
         priority_signals = classification.pop('priority_signals', None)
-        checks = classification.pop('diagnostic_checks', {})
         scope_message = SCOPE_MESSAGES.get(scope)
         if scope != 'supported':
-            hits, candidates, checks = [], [], {}
             classification.update(category='unknown', subcategory='unknown', confidence=None,
                                   confidence_kind='not available', requires_review=True,
                                   automatic_accepted=False, evidence_strength='limited',
                                   evidence_ids=[], ticket_excerpt='', basis=scope_message)
         assessment = assess_priority(ticket, priority_signals) if scope in ('supported', 'out_of_scope') else assess_priority({})
-        if scope == 'invalid_request':
+        if scope in ('invalid_request', 'needs_information', 'hardware_review', 'pending_review'):
             assessment.update(basis=scope_message, missing_information=[])
         classification.update(priority=assessment['priority'], priority_assessment=assessment)
 
         questions, diagnostics, eligible, warnings = [], [], [], []
         pending, owner_escalation = [], False
         subcategory = classification['subcategory']
-        topics = {subcategory}
-        if classification['route'] != 'openai':
-            mentioned = {row['subcategory'] for row in self.classifier.taxonomy['labels']
-                         if re.search(rf"\b{re.escape(row['subcategory'].casefold())}\b", query.casefold())}
-            topics = mentioned or topics
+        checks = self.diagnostics(ticket, candidates, classification, warnings)
+        diagnostic_failed = bool(warnings)
         for source in candidates:
             check = checks.get(source['id'])
             status = diagnostic_status(source, ticket, facts, check)
@@ -80,7 +103,7 @@ class Analyzer:
                 continue
             if status in ('contradicted', 'irrelevant'):
                 continue
-            if status != 'confirmed' and not check and source['subcategory'] not in topics:
+            if source['subcategory'] != subcategory and not (check and check['status'] == 'confirmed'):
                 continue
             versions = source.get('applicable_versions', [])
             if versions and ticket.get('application_version') not in versions:
@@ -106,7 +129,7 @@ class Analyzer:
         classification['resolution_evidence_confidence'] = 'diagnostically_supported' if eligible else 'unavailable'
         fallback = [{'source_id': h['id'], 'step_indexes': list(range(len(h['steps'])))} for h in eligible[:2]]
         proposals = fallback
-        provider_name, model = 'extractive', None
+        provider_name, model = 'extractive' if supported else 'skipped', None
         insufficient, unavailable = not bool(eligible), False
         if (eligible and ticket.get('environment') and ticket.get('application') and self.provider
                 and hasattr(self.provider, 'generate') and getattr(self.provider, 'enable_resolution_generation', True)):
@@ -153,14 +176,18 @@ class Analyzer:
             if not questions:
                 questions.extend(classification['missing_information'][:1])
             if not questions:
-                group = next((label['default_group'] for label in self.classifier.taxonomy['labels']
+                group = next((label['default_group'] for label in load_taxonomy()['labels']
                               if label['subcategory'] == subcategory), 'the support owner')
                 questions.append(f'Provide the exact symptom and steps already attempted, or contact {group} for review.')
         else:
             diagnostics = []
-        if scope != 'invalid_request':
+        if scope == 'needs_information':
+            questions.append('Which device or service is affected, and what symptom or error do you see?')
+        elif scope in ('supported', 'out_of_scope'):
             questions.extend(assessment['missing_information'])
-        if scope == 'invalid_request' or scope == 'out_of_scope':
+        if scope in ('pending_review', 'hardware_review'):
+            disposition = 'escalate'
+        elif scope in ('invalid_request', 'out_of_scope'):
             disposition = 'unsupported'
         elif paths:
             disposition = 'review'
@@ -176,5 +203,5 @@ class Analyzer:
                 'filters': effective, 'evidence_as_of': cutoff.isoformat(), 'policy_version': POLICY_VERSION,
                 'corpus_version': hits[0].get('corpus_version') if hits else getattr(self.store,'corpus_version',None),
                 'retrieval_mode': retrieval_mode, 'provider': provider_name, 'model': model,
-                'degraded': unavailable or not self.provider,
+                'degraded': unavailable or diagnostic_failed or scope == 'pending_review',
                 'notice': 'Synthetic demo evidence. Suggestions require analyst review; no actions are executed.'}

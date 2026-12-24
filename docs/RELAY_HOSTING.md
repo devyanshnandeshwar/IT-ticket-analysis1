@@ -19,9 +19,9 @@ The old Render Blueprint linked to `akhilt2/IT-Ticket-Analysis` has automatic sy
 
 ## Environment files and secrets
 
-The separate local checkout contains ignored, mode-600 `backend/.env` and `frontend/.env.local` files. The backend file uses the restricted hosted database login and OpenAI key. Neither file belongs in Git. Render retains its server-side database and OpenAI secrets; Cloudflare receives only the public API URL and Node version.
+The separate local checkout contains ignored, mode-600 `backend/.env` and `frontend/.env.local` files. The backend file uses the restricted hosted database login and provider key. Neither file belongs in Git. Render retains its server-side database and provider secrets; Cloudflare receives only the public API URL and Node version.
 
-Classification and resolution selection use `gpt-4.1-mini`; semantic search uses the seeded `text-embedding-3-small` vectors. All three features are enabled. The USD 5/day target is not a hard spending cap: the one-million-token daily reservation limit applies only to classification, while embeddings and resolution calls are billed separately.
+Relay uses the configured Groq model for intake and diagnostic review. The dashboard streams Relay’s shared daily token budget, including in-flight reservations. Provider rate limits are separate. Without a validated intake response, the saved ticket requires analyst review.
 
 The database contains 1,048 synthetic evidence sources with embeddings. The temporary seed login is disabled. The runtime login cannot change schema objects or modify evidence.
 

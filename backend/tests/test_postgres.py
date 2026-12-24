@@ -1,6 +1,7 @@
 """Run against a disposable pgvector database through TEST_DATABASE_URL."""
 import os
 from concurrent.futures import ThreadPoolExecutor
+from backend.tests.intake_fixture import Provider as IntakeProvider
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -27,7 +28,7 @@ def test_durable_session_scoped_workflow(store):
     from fastapi.testclient import TestClient
     from backend.ticket_api.main import create_app
     from backend.ticket_api.storage import PostgresStore
-    client = TestClient(create_app(store=store))
+    client = TestClient(create_app(store=store, provider=IntakeProvider()))
     token = client.post('/api/v1/sessions').json()['token']
     client.headers['Authorization'] = 'Bearer ' + token
     body = dict(title='VPN unavailable', description='Private sites are unreachable. The profile still lists the previous gateway.', application='Corporate Workspace', application_version='5.2', environment='prod')
@@ -103,7 +104,7 @@ def test_retrieval_label_requires_semantic_contribution(store, monkeypatch):
     from backend.ticket_api import retrieval as storage
     monkeypatch.setattr(storage,'retrieval_policy',lambda:{})
     vector = [1.0] + [0.0] * 1535
-    class Provider:
+    class Provider(IntakeProvider):
         def embed(self, query):
             return vector
         def generate(self, *args):
@@ -161,6 +162,7 @@ def test_concurrent_budget_is_global_and_survives_session_rollback(store):
             conn.execute('SET LOCAL ROLE ticket_api')
             assert conn.execute('SELECT reserved_tokens FROM classification_budgets WHERE day=%s', (day,)).fetchone()[0] == 100
         store.release_classification_tokens(day, 25)
+        assert store.budget_usage(day) == 75
         with ThreadPoolExecutor(max_workers=5) as pool:
             results = list(pool.map(lambda _: store.reserve_classification_tokens(day, 10, 100), range(5)))
         assert sum(results) == 2
@@ -189,7 +191,7 @@ def test_activation_excludes_stale_ids_and_applies_approval_before_limits(store,
 def test_history_prefers_capacity_incident_over_same_symptom_with_wrong_cause(store):
     from backend.ticket_api.analysis import Analyzer
 
-    result = Analyzer(store).analyze({
+    result = Analyzer(store, IntakeProvider(category='Platform', subcategory='Storage')).analyze({
         'title': 'Team drive rejects writes at the storage limit',
         'description': 'Saving a file fails in the shared workspace. The storage gauge reads 100 percent used, '
                        'with zero bytes remaining in our allocation.',

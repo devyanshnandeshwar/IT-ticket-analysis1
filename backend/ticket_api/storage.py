@@ -68,6 +68,10 @@ class MemoryStore:
             and eligible(s, {}, now)
         ]
 
+    def budget_usage(self, day):
+        with self.lock:
+            return self.classification_budgets.get(day, 0)
+
     def reserve_classification_tokens(self, day, amount, limit):
         with self.lock:
             used = self.classification_budgets.get(day, 0)
@@ -175,6 +179,11 @@ class PostgresStore:
                 (now,),
             ).fetchall()
         return [row[0] for row in rows]
+
+    def budget_usage(self, day):
+        with self.connection() as conn:
+            row = conn.execute('SELECT reserved_tokens FROM classification_budgets WHERE day=%s', (day,)).fetchone()
+            return row[0] if row else 0
 
     def reserve_classification_tokens(self, day, amount, limit):
         if amount <= 0 or amount > limit:
