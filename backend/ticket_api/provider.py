@@ -27,7 +27,6 @@ class OpenAIProvider:
         # Strict Structured Outputs requires even nullable properties in required.
         for field in schema['properties'].values():
             field.pop('default', None)
-        schema['required'] = list(schema['properties'])
         schema['properties']['category']['enum'] = sorted({r['category'] for r in taxonomy['labels']}) + ['unknown']
         schema['properties']['subcategory']['enum'] = sorted({r['subcategory'] for r in taxonomy['labels']}) + ['unknown']
         diagnostics = {
@@ -35,12 +34,18 @@ class OpenAIProvider:
                       'symptom': h['text'][:280], 'procedure': ' '.join(h['steps'])[:600]}
             for h in evidence if h.get('assess_diagnostic')
         }
-        schema['properties']['diagnostic_checks'] = {
-            'type': 'object',
-            'properties': {key: {'$ref': '#/$defs/DiagnosticCheck'} for key in diagnostics},
-            'required': list(diagnostics),
-            'additionalProperties': False,
-        }
+        if diagnostics:
+            schema['properties']['diagnostic_checks'] = {
+                'type': 'object',
+                'properties': {key: {'$ref': '#/$defs/DiagnosticCheck'} for key in diagnostics},
+                'required': list(diagnostics),
+                'additionalProperties': False,
+            }
+        else:
+            # Some structured-output providers reject an object with no fields.
+            schema['properties'].pop('diagnostic_checks')
+            schema['$defs'].pop('DiagnosticCheck')
+        schema['required'] = list(schema['properties'])
         payload = {
             'ticket': {k: ticket.get(k, '') for k in ('application', 'application_version', 'environment')},
             'ticket_facts': dict(enumerate(ticket_facts(ticket), 1)),

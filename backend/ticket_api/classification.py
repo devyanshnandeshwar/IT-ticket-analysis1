@@ -315,8 +315,10 @@ class HybridClassifier:
             result['routing_reason'] = 'provider_invalid_response'
             result.setdefault('validation_issue', 'response_format')
         except Exception as exc:
-            result['routing_reason'] = ('provider_rate_limited' if getattr(exc, 'status_code', None) == 429
-                                        else 'provider_unavailable')
+            status_code = getattr(exc, 'status_code', None)
+            result['routing_reason'] = 'provider_rate_limited' if status_code == 429 else 'provider_unavailable'
+            if isinstance(status_code, int):
+                result['provider_http_status'] = status_code
         if isinstance(raw, dict):
             result['usage'] = raw.get('usage')
         return clean(result)

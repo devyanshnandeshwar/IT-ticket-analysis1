@@ -47,6 +47,8 @@ def test_structured_request_is_bounded_and_usage_is_recorded(monkeypatch):
     assert payload['text']['format']['schema']['properties']['category']['enum']
     schema = payload['text']['format']['schema']
     assert set(schema['required']) == set(schema['properties'])
+    assert 'diagnostic_checks' not in schema['properties']
+    assert 'DiagnosticCheck' not in schema['$defs']
     assert schema['$defs']['PrioritySignals']['required'] == ['impact', 'urgency']
     assert json.loads(payload['input'][1]['content'])['ticket_facts']['2'] == 'A team is blocked.'
     assert result['usage']['input_tokens'] == 100
