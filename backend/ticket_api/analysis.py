@@ -7,7 +7,7 @@ from .priority import assess_priority, priority as priority
 from .storage import tokens
 
 
-POLICY_VERSION = 'supplied-dataset-hybrid-v8-priority-retrieval'
+POLICY_VERSION = 'supplied-dataset-hybrid-v9-priority-retrieval'
 
 
 def diagnostic_confirmed(source, ticket, query):

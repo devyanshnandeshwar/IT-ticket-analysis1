@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .diagnostics import ticket_has_excerpt
+from .diagnostics import ticket_facts, ticket_has_excerpt
 from .privacy import clean
 
 LEVELS = ('high', 'medium', 'low')
@@ -45,6 +45,7 @@ _URGENT_CONFLICT = re.compile(
     r"\b(?:deadline|immediate(?:ly)?|no (?:working |other )?(?:workaround|alternative|backup)|"
     r"(?:cannot|can't|must) (?:work|resume|continue|begin)|"
     r"work (?:cannot|can't|must) (?:resume|continue|begin)|"
+    r"workaround (?:failed|stopped working|no longer works)|"
     r"(?:expires?|runs out|ends)\b[^.!?]*\bminutes?)\b",
     re.IGNORECASE,
 )
@@ -55,6 +56,11 @@ def urgency_evidenced(excerpt):
         return False
     clauses = re.split(r'[,;]|\b(?:but|although|however)\b', excerpt, flags=re.IGNORECASE)
     return any(_URGENCY_CUE.search(clause) and not _UNREPORTED.search(clause) for clause in clauses)
+
+
+def working_temporary_alternative(excerpt):
+    return (8 <= len(excerpt) <= 300 and not excerpt.endswith('?') and _TEMPORARY_WORK.search(excerpt)
+            and not _WORKAROUND_LIMIT.search(excerpt))
 
 
 class PrioritySignal(BaseModel):
@@ -100,19 +106,20 @@ def assess_priority(ticket, signals=None):
                 if (parsed and ticket_has_excerpt(ticket, parsed.ticket_excerpt)
                         and (field != 'urgency' or urgency_evidenced(parsed.ticket_excerpt))):
                     value, excerpt, source = parsed.level, parsed.ticket_excerpt, 'rag_suggestion'
-                    # shortcut: correct clear statements of ongoing temporary work; ask about conflicting timing.
-                    if (field == 'urgency' and value == 'high' and _TEMPORARY_WORK.search(excerpt)
-                            and not _WORKAROUND_LIMIT.search(excerpt)):
-                        if any(_URGENT_CONFLICT.search(ticket.get(key) or '')
-                               for key in ('title', 'description', 'business_context')):
-                            value, excerpt, source = None, None, None
-                        else:
-                            value = 'medium'
+            if field == 'urgency' and (value is None or (value == 'high' and working_temporary_alternative(excerpt))):
+                # shortcut: use explicit current workarounds; defer when timing or availability conflicts.
+                facts = ticket_facts(ticket)
+                if any(_URGENT_CONFLICT.search(fact) for fact in facts):
+                    value, excerpt, source = None, None, None
+                else:
+                    workaround = next((fact for fact in facts if working_temporary_alternative(fact)), None)
+                    if workaround:
+                        value, excerpt, source = 'medium', workaround, 'ticket_evidence'
         if value is None:
             questions.append(QUESTIONS[field])
         values[field], sources[field], excerpts[field] = value, source, excerpt
     selected = priority(values['impact'], values['urgency'])
-    suggested = 'rag_suggestion' in sources.values()
+    suggested = any(source in ('rag_suggestion', 'ticket_evidence') for source in sources.values())
     status = (
         'needs_information'
         if selected is None

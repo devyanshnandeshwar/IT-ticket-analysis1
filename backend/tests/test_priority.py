@@ -224,3 +224,45 @@ def test_high_urgency_citation_accounts_for_workaround_and_deadline(workaround, 
     )
     assert result['priority'] == expected
     assert bool(result['missing_information']) == (expected is None)
+
+
+@pytest.mark.parametrize(('context', 'urgency', 'expected', 'excerpt'), [
+    ('Temporary runners let us work at half speed until tomorrow.', None, 'P2',
+     'Temporary runners let us work at half speed until tomorrow.'),
+    ('Temporary runners let us work at half speed until tomorrow.',
+     {'level': 'high', 'ticket_excerpt': 'Every build is stuck waiting.'}, 'P2',
+     'Temporary runners let us work at half speed until tomorrow.'),
+    ('There is no workaround and the release deadline is in five minutes.',
+     {'level': 'high', 'ticket_excerpt': 'There is no workaround and the release deadline is in five minutes.'}, 'P1',
+     'There is no workaround and the release deadline is in five minutes.'),
+    ('Temporary runners let us work at half speed until tomorrow. That workaround failed.', None, None, None),
+    ('Temporary runners might let us work at half speed until tomorrow.', None, None, None),
+])
+def test_build_priority_uses_current_workaround_when_model_urgency_is_missing(context, urgency, expected, excerpt):
+    impact = 'All engineering groups across the entire organization are affected.'
+    provider = Provider(
+        category='Platform', subcategory='Build queue', scope='supported',
+        ticket_excerpt='Every build is stuck waiting.',
+        priority_signals={'impact': {'level': 'high', 'ticket_excerpt': impact}, 'urgency': urgency},
+    )
+    c, _ = client(provider)
+    ticket = c.post(
+        '/api/v1/tickets',
+        json={
+            'title': 'Build queue is stalled across the organization',
+            'description': 'Every build is stuck waiting. The pool has no available workers.',
+            'business_context': f'{impact} {context}',
+        },
+        headers={'Idempotency-Key': 'build-queue-intake'},
+    ).json()
+    analysis = c.post(
+        f'/api/v1/tickets/{ticket["id"]}/analyses', json={},
+        headers={'Idempotency-Key': 'build-queue-analysis'},
+    ).json()
+    assessment = analysis['classification']['priority_assessment']
+    assert assessment['impact'] == 'high'
+    assert assessment['priority'] == expected
+    assert assessment['excerpts']['urgency'] == excerpt
+    assert assessment['requires_review']
+    if expected == 'P2':
+        assert assessment['sources']['urgency'] == 'ticket_evidence'
