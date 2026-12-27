@@ -1,18 +1,16 @@
-# Documentation
+# Relay documentation
 
-Start with [ARCHITECTURE.md](ARCHITECTURE.md) for the implemented design, stack, flow, data model and five-person ownership.
+Start with the [hackathon README](../README.md) for the live demo, screenshots, and setup.
 
-- [DEPLOYMENT.md](DEPLOYMENT.md): local setup, Cloudflare, Render and Supabase configuration.
-- [project-plan.md](project-plan.md): five-person handoff and account-dependent rollout.
-- [REQUIREMENTS_AUDIT.md](REQUIREMENTS_AUDIT.md): gaps and extra scope in the reference code.
-- [evaluation-report.md](evaluation-report.md): actual validation/test results and limitations.
-- [dataset-v2-report.md](dataset-v2-report.md): balance, before/after quality checks, reproducibility and remaining data limitations.
-- [examples.md](examples.md): worked outputs from supplied data.
-- [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md): verification status.
-- [git-workflow.md](git-workflow.md): personal branches → working → main.
+| If you want to | Read |
+| --- | --- |
+| Try a synthetic incident | [Demo walkthrough](demo-walkthrough.md) |
+| Understand the routes, storage, and evidence checks | [Architecture](ARCHITECTURE.md) |
+| Understand intake, priority, and usage limits | [Intake and classification](HYBRID_CLASSIFICATION.md) |
+| Run the app or configure PostgreSQL and a provider | [Deployment guide](DEPLOYMENT.md) |
+| Find the fork's deployment settings | [Relay hosting](RELAY_HOSTING.md) |
+| Review synthetic evaluation results and limits | [Evaluation](evaluation-report.md) and [dataset v2](dataset-v2-report.md) |
+| Reproduce the latest verification or screenshots | [Verification record](IMPLEMENTATION_STATUS.md) |
+| Contribute a change or review ownership | [Git workflow](git-workflow.md) and [project handoff](project-plan.md) |
 
-The older solution proposal, execution roadmap and initial design specification are historical planning references. Their earlier team size, Streamlit stack and dataset proposals are superseded by the documents above.
-
-`evaluation-report-v1.md`, `examples-v1.md` and `eval/hosted/` preserve earlier v1 measurements. Current local v2 runs are under `eval/synthetic-v2/`.
-
-- [Classifier retraining and retrieval implementation](classifier-rag-implementation.md): split infeasibility, experiments, metrics, reproduction and rollback.
+The [v1 report](evaluation-report-v1.md), [offline worked examples](examples.md), [classifier experiments](classifier-rag-implementation.md), and [design proposal](solution-plan.md) record earlier implementations. The frozen classifier in the offline experiments is separate from the live provider intake path.

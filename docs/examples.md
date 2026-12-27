@@ -1,5 +1,7 @@
 # Worked examples — synthetic v2
 
+These records describe an earlier offline v2 run. Follow the [demo walkthrough](demo-walkthrough.md) for the current workspace and intake flow.
+
 Actual outputs from the local memory-lexical v2 test run; no live model or operational remediation. Earlier PostgreSQL v1 examples are archived in [examples-v1.md](examples-v1.md).
 
 ## 1. routine — INC0100808

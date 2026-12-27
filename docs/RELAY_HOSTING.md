@@ -19,11 +19,11 @@ The old Render Blueprint linked to `akhilt2/IT-Ticket-Analysis` has automatic sy
 
 ## Environment files and secrets
 
-The separate local checkout contains ignored, mode-600 `backend/.env` and `frontend/.env.local` files. The backend file uses the restricted hosted database login and provider key. Neither file belongs in Git. Render retains its server-side database and provider secrets; Cloudflare receives only the public API URL and Node version.
+Set database credentials and provider secrets in Render. Cloudflare receives the public API origin and Node version. Use [the backend environment example](../backend/.env.example) for local configuration.
 
 Relay uses the configured Groq model for intake and diagnostic review. The dashboard streams Relay’s shared daily token budget, including in-flight reservations. Provider rate limits are separate. Without a validated intake response, the saved ticket requires analyst review.
 
-The database contains 1,048 synthetic evidence sources with embeddings. The temporary seed login is disabled. The runtime login cannot change schema objects or modify evidence.
+The runtime login uses the restricted `ticket_api` role. Prepare migrations and evidence with a separate database owner connection. The repository bundles 1,178 v2 sources. Check the active hosted corpus before replacing it.
 
 ## Verification
 

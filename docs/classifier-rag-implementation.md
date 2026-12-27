@@ -1,5 +1,7 @@
 # Classifier retraining and retrieval implementation — 2026-12-11
 
+This report records the frozen-model experiments. The current fork runs [provider intake](HYBRID_CLASSIFICATION.md) for live analysis and uses the frozen classifier in the [offline evaluation](evaluation-report.md).
+
 Implemented locally on `codex/balanced-dataset-v2`, preserving the existing uncommitted dataset/frontend/documentation work. The initial implementation was kept local; the later fork publication is recorded below. No deployment or running-database change was performed. The original CSVs, sensitivity flags, timestamps and exposed test IDs were not rewritten by this implementation.
 
 ## Split audit and actual allocation
