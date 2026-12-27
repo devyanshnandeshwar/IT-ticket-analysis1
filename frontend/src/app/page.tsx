@@ -14,6 +14,7 @@ import { api, SESSION_KEY } from "@/lib/api";
 export default function Home() {
   const router = useRouter();
   const [hasSession, setHasSession] = useState<boolean | null>(null);
+  const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -21,6 +22,7 @@ export default function Home() {
   }, []);
 
   async function start() {
+    setStarting(true);
     setError("");
     try {
       const result = await api<{ token: string }>("/api/v1/sessions", null, {});
@@ -32,6 +34,7 @@ export default function Home() {
           ? error.message
           : "Could not open the dashboard. Try again.",
       );
+      setStarting(false);
     }
   }
 
@@ -78,10 +81,10 @@ export default function Home() {
               />
             ) : (
               <Button
-                label="Open ticket dashboard"
+                label={starting ? "Opening dashboard…" : "Open ticket dashboard"}
                 size="lg"
                 variant="primary"
-                isDisabled={hasSession === null}
+                isDisabled={hasSession === null || starting}
                 clickAction={start}
                 endContent={<Icon icon={ArrowRight} size="sm" />}
               />

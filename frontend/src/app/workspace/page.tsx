@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   Activity,
   ArrowRight,
@@ -103,6 +103,16 @@ export default function Workspace() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [queueSearch, setQueueSearch] = useState("");
+  const [queueStatus, setQueueStatus] = useState("all");
+  const queueQuery = queueSearch.trim().toLowerCase().replace(/^#/, "");
+  const visibleTickets = tickets.filter(
+    (ticket) =>
+      (queueStatus === "all" || ticket.status === queueStatus) &&
+      [ticket.title, ticket.description, ticket.application, ticket.id].some(
+        (value) => value.toLowerCase().includes(queueQuery),
+      ),
+  );
   const [selected, setSelected] = useState<Ticket | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const needsIntakeDetails =
@@ -112,6 +122,7 @@ export default function Workspace() {
   const [runs, setRuns] = useState<Analysis[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [simulated, setSimulated] = useState(true);
+  const metricsRequest = useRef(0);
   const [health, setHealth] = useState<{
     storage: string;
     ai_configured: boolean;
@@ -131,6 +142,15 @@ export default function Workspace() {
     if (selectedId)
       setSelected(result.items.find((t) => t.id === selectedId) || null);
   }
+  async function loadMetrics(currentToken: string) {
+    const request = ++metricsRequest.current;
+    const result = await api<Metrics>(
+      `/api/v1/metrics?simulated=${simulated}`,
+      currentToken,
+    );
+    if (request === metricsRequest.current) setMetrics(result);
+  }
+
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setError("");
@@ -142,6 +162,9 @@ export default function Workspace() {
         localStorage.removeItem(SESSION_KEY);
         setToken(null);
         setTickets([]);
+        setQueueSearch("");
+        setQueueStatus("all");
+        metricsRequest.current++;
         setSelected(null);
         setAnalysis(null);
         setRuns([]);
@@ -415,14 +438,7 @@ export default function Workspace() {
               onClick={() => {
                 setView(item.id);
                 if (item.id === "metrics" && token)
-                  void run(async () =>
-                    setMetrics(
-                      await api<Metrics>(
-                        `/api/v1/metrics?simulated=${simulated}`,
-                        token,
-                      ),
-                    ),
-                  );
+                  void run(() => loadMetrics(token));
               }}
               aria-current={view === item.id ? "page" : undefined}
               className={cn(
@@ -715,7 +731,7 @@ export default function Workspace() {
                 selected && "xl:grid-cols-[minmax(17rem,1fr)_minmax(0,2.3fr)]",
               )}
             >
-              <section className="panel min-w-0">
+              <section className="panel min-w-0" aria-labelledby="ticket-queue">
                 <div className="flex items-center justify-between border-b p-4">
                   <h2
                     id="ticket-queue"
@@ -736,6 +752,30 @@ export default function Workspace() {
                     Refresh
                   </Button>
                 </div>
+                {tickets.length > 0 && (
+                  <fieldset className="flex min-w-0 flex-wrap gap-3 border-b p-4">
+                    <legend className="sr-only">Ticket queue filters</legend>
+                    <Field id="queue-search" label="Search tickets">
+                      <Input
+                        id="queue-search"
+                        type="search"
+                        value={queueSearch}
+                        onChange={(event) => setQueueSearch(event.target.value)}
+                      />
+                    </Field>
+                    <Field id="queue-status" label="Ticket status">
+                      <select
+                        id="queue-status"
+                        value={queueStatus}
+                        onChange={(event) => setQueueStatus(event.target.value)}
+                      >
+                        <option value="all">All</option>
+                        <option value="open">Open</option>
+                        <option value="resolved">Resolved</option>
+                      </select>
+                    </Field>
+                  </fieldset>
+                )}
                 {tickets.length === 0 ? (
                   <div className="p-5 sm:p-7">
                     <h3 className="text-base font-semibold">
@@ -748,8 +788,12 @@ export default function Workspace() {
                       Create first ticket
                     </Button>
                   </div>
+                ) : visibleTickets.length === 0 ? (
+                  <p className="p-4 text-muted-foreground" role="status">
+                    No tickets match your filters.
+                  </p>
                 ) : (
-                  tickets.map((t) => (
+                  visibleTickets.map((t) => (
                     <button
                       key={t.id}
                       disabled={busy}
@@ -1459,6 +1503,7 @@ export default function Workspace() {
                     type="checkbox"
                     checked={simulated}
                     onChange={(e) => {
+                      metricsRequest.current++;
                       setSimulated(e.target.checked);
                       setMetrics(null);
                     }}
@@ -1468,16 +1513,7 @@ export default function Workspace() {
                 <Button
                   variant="outline"
                   disabled={busy}
-                  onClick={() =>
-                    run(async () =>
-                      setMetrics(
-                        await api<Metrics>(
-                          `/api/v1/metrics?simulated=${simulated}`,
-                          token,
-                        ),
-                      ),
-                    )
-                  }
+                  onClick={() => run(() => loadMetrics(token))}
                 >
                   Refresh metrics
                 </Button>
