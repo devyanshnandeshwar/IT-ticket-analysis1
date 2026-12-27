@@ -29,9 +29,7 @@ Choose **Open ticket dashboard** on the landing page. Demo sessions last 24 hour
 
 ## Screenshots
 
-| Ticket queue | Mobile knowledge search |
-| --- | --- |
-| [![Search for a session ticket by error code and filter by status](screenshots/ticket-queue-desktop.png)](screenshots/ticket-queue-desktop.png) | [<img src="screenshots/search-mobile.png" alt="Knowledge search results on mobile" width="220">](screenshots/search-mobile.png) |
+[![Search for a session ticket by error code and filter by status](screenshots/ticket-queue-desktop.png)](screenshots/ticket-queue-desktop.png)
 
 See the full [classification review](screenshots/classification-review-desktop.png) and the [resolution metrics view](screenshots/metrics-desktop.png). Screenshots use synthetic data and the local browser test provider.
 
