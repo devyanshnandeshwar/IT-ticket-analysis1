@@ -416,3 +416,47 @@ test("shared budget updates in an idle workspace without reloading", async ({
   });
   await expect(page.getByText("AI · test-model")).toBeVisible();
 });
+
+test("session ticket filters find a matching incident on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open ticket dashboard" }).click();
+  await createTicket(page, "manual");
+  await page.getByRole("button", { name: "Show full queue" }).click();
+
+  const queue = page.getByRole("region", { name: /Session tickets/ });
+  const status = queue.getByLabel("Ticket status");
+  const search = queue.getByRole("searchbox", { name: "Search tickets" });
+  const ticket = queue.getByRole("button", { name: /VPN private sites unreachable/ });
+  await status.selectOption("resolved");
+  await expect(queue.getByRole("status")).toHaveText("No tickets match your filters.");
+  await status.selectOption("open");
+  await expect(ticket).toBeVisible();
+  await search.fill("unknown incident");
+  await expect(ticket).toHaveCount(0);
+  await search.fill("vpn-201");
+  await ticket.press("Enter");
+  await expect(page.getByRole("heading", { name: "VPN private sites unreachable" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("switching outcomes discards a delayed metrics response", async ({ page }) => {
+  const delayed = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<void>();
+  await page.route("**/api/v1/metrics?simulated=true", async (route) => {
+    requested.resolve();
+    await delayed.promise;
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open ticket dashboard" }).click();
+  await page.getByRole("button", { name: "Resolution metrics" }).click();
+  await requested.promise;
+  const refresh = page.getByRole("button", { name: "Refresh metrics" });
+  await page.getByRole("checkbox", { name: "Show simulated outcomes" }).uncheck();
+  delayed.resolve();
+  await expect(refresh).toBeEnabled();
+  await expect(page.getByText("Simulated outcomes are selected.", { exact: false })).toHaveCount(0);
+  await refresh.click();
+  await expect(page.getByText("Only outcomes marked as observed", { exact: false })).toBeVisible();
+});

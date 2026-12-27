@@ -4,7 +4,7 @@
 
 ### Classify incidents, find relevant history, and review source-backed resolution steps in one analyst workspace.
 
-[![CI](https://github.com/akhilt2/IT-Ticket-Analysis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/akhilt2/IT-Ticket-Analysis/actions/workflows/ci.yml)
+[![CI](https://github.com/devyanshnandeshwar/IT-ticket-analysis1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devyanshnandeshwar/IT-ticket-analysis1/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python%203.13-009688?logo=fastapi)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql)
@@ -28,7 +28,7 @@ Relay brings ticket intake, historical search, classification, diagnostic questi
 
 ## Demo and screenshots
 
-There is **no hosted public demo yet**. Follow [Run locally](#run-locally) to use the synthetic demo. Its in-memory tickets disappear when the backend restarts.
+The [hosting guide](docs/RELAY_HOSTING.md) records the fork’s configured demo endpoints. For a disposable session, follow [Run locally](#run-locally). In-memory tickets disappear when the backend restarts.
 
 | Ticket analysis and classification review | Knowledge search on mobile |
 | --- | --- |
@@ -39,6 +39,7 @@ The screenshots contain synthetic incidents. Some suggested steps remain hidden 
 ## Features
 
 - **Ticket classification:** structured provider intake with taxonomy and ticket evidence checks. Only supported incidents proceed to retrieval.
+- **Ticket queue:** find session tickets by title, description, application, or ID and filter by open or resolved status.
 - **Evidence search:** historical tickets and knowledge articles with application, environment, date, status, and support-group filters. Similarity means a candidate, not a confirmed duplicate.
 - **Guarded resolution paths:** reviewed sources, compatible versions, diagnostic confirmation, permission checks, and complete source-cited steps. Missing evidence leads to clarification or escalation.
 - **Analyst review and audit:** confirm or correct a classification, leave feedback, inspect prior analyses, and export the session audit JSON.
@@ -56,7 +57,7 @@ The screenshots contain synthetic incidents. Some suggested steps remain hidden 
 | Sessions | Short-lived bearer tokens scoped to a synthetic demo workspace | Stored by the API in PostgreSQL |
 | CI | GitHub Actions, pytest, Next.js build, Playwright | GitHub Actions |
 
-Hosting files and instructions are ready, but this repository does not claim a provisioned Cloudflare, Render, or Supabase deployment. OpenAI is optional and disabled by default. The exact BoardUI resource has not been identified, so the working interface uses local shadcn-style components.
+The fork’s hosting configuration uses Cloudflare Pages, Render and Supabase. The interactive landing page uses Astryx, and the workspace uses local UI components. [Hosting configuration](docs/RELAY_HOSTING.md)
 
 ## Architecture
 
@@ -88,8 +89,8 @@ In the historical offline benchmark, on the 176 Normal-access v2 test inputs sco
 You need **Python 3.13** and **Node.js 22 or newer**. From the repository root, start the disposable demo backend:
 
 ```bash
-git clone https://github.com/akhilt2/IT-Ticket-Analysis.git
-cd IT-Ticket-Analysis
+git clone https://github.com/devyanshnandeshwar/IT-ticket-analysis1.git
+cd IT-ticket-analysis1
 python -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements.lock
@@ -99,7 +100,7 @@ APP_MODE=demo uvicorn backend.ticket_api.main:create_app --factory --host 127.0.
 In another terminal, start the frontend:
 
 ```bash
-cd IT-Ticket-Analysis/frontend
+cd IT-ticket-analysis1/frontend
 npm ci
 cp .env.example .env.local
 npm run dev
