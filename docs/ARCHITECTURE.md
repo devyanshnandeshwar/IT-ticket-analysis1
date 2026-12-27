@@ -1,6 +1,6 @@
 # Relay architecture
 
-Relay runs from `devyanshnandeshwar/IT-ticket-analysis1` on the `main` branch. Cloudflare Pages serves the static Next.js frontend. The browser calls FastAPI on Render, which uses Supabase PostgreSQL and the configured server-side provider. [Hosting configuration](RELAY_HOSTING.md)
+Relay runs from `devyanshnandeshwar/relay` on the `main` branch. Cloudflare Pages serves the static Next.js frontend. The browser calls FastAPI on Render, which uses Supabase PostgreSQL and the configured server-side provider. [Hosting configuration](RELAY_HOSTING.md)
 
 ## Frontend
 

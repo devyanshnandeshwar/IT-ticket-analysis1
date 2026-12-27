@@ -2,7 +2,7 @@ services:
   - type: web
     name: relay-api-vahs
     runtime: python
-    repo: https://github.com/devyanshnandeshwar/IT-ticket-analysis1
+    repo: https://github.com/devyanshnandeshwar/relay
     plan: free
     region: singapore
     branch: main

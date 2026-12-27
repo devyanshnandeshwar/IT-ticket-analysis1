@@ -1,12 +1,12 @@
 # Git workflow
 
-Use [the Relay fork](https://github.com/devyanshnandeshwar/IT-ticket-analysis1) for development. Its `main` branch is the deployment source for Cloudflare Pages and Render. [Hosting configuration](RELAY_HOSTING.md)
+Use [the Relay fork](https://github.com/devyanshnandeshwar/relay) for development. Its `main` branch is the deployment source for Cloudflare Pages and Render. [Hosting configuration](RELAY_HOSTING.md)
 
 ## Start a change
 
 ```bash
-git clone https://github.com/devyanshnandeshwar/IT-ticket-analysis1.git
-cd IT-ticket-analysis1
+git clone https://github.com/devyanshnandeshwar/relay.git
+cd relay
 git switch -c codex/<feature>
 ```
 

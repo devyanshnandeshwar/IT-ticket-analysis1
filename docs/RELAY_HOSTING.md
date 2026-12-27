@@ -1,6 +1,6 @@
 # Relay hosting
 
-The deployment source is `devyanshnandeshwar/IT-ticket-analysis1`, branch `main`.
+The deployment source is `devyanshnandeshwar/relay`, branch `main`.
 
 | Component | Configuration |
 | --- | --- |

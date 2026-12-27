@@ -1,6 +1,6 @@
 # Five-person project handoff
 
-The fork `devyanshnandeshwar/IT-ticket-analysis1` is the integration and deployment repository. Its `main` branch drives the hosted demo. [ARCHITECTURE.md](ARCHITECTURE.md) describes the implemented design and contracts. [DEPLOYMENT.md](DEPLOYMENT.md) contains runnable setup commands.
+The fork `devyanshnandeshwar/relay` is the integration and deployment repository. Its `main` branch drives the hosted demo. [ARCHITECTURE.md](ARCHITECTURE.md) describes the implemented design and contracts. [DEPLOYMENT.md](DEPLOYMENT.md) contains runnable setup commands.
 
 ## Team responsibilities
 

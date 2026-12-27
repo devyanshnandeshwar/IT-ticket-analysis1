@@ -2,7 +2,7 @@
 
 **Investigate IT support tickets, review source-backed guidance, and record what resolved the issue.**
 
-[![CI](https://github.com/devyanshnandeshwar/IT-ticket-analysis1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devyanshnandeshwar/IT-ticket-analysis1/actions/workflows/ci.yml)
+[![CI](https://github.com/devyanshnandeshwar/relay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devyanshnandeshwar/relay/actions/workflows/ci.yml)
 
 [Live demo](https://relay.devyansh.tech/) · [Local setup](#setup) · [Documentation](docs/README.md)
 
@@ -78,8 +78,8 @@ See the [architecture and API reference](docs/ARCHITECTURE.md) and the [intake a
 Use Python 3.13 and Node.js 22. Run the API from the repository root.
 
 ```bash
-git clone https://github.com/devyanshnandeshwar/IT-ticket-analysis1.git
-cd IT-ticket-analysis1
+git clone https://github.com/devyanshnandeshwar/relay.git
+cd relay
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r backend/requirements.lock
@@ -138,7 +138,7 @@ The hackathon prototype covers ticket intake, evidence search, diagnostic questi
 
 ## Team and contributing
 
-Devyansh Nandeshwar maintains this fork. Akhil T contributed to the upstream implementation. See the [contributor history](https://github.com/devyanshnandeshwar/IT-ticket-analysis1/graphs/contributors) and [project handoff](docs/project-plan.md).
+Devyansh Nandeshwar maintains this fork. Akhil T contributed to the upstream implementation. See the [contributor history](https://github.com/devyanshnandeshwar/relay/graphs/contributors) and [project handoff](docs/project-plan.md).
 
 Open changes against the fork's `main` through a feature branch and pull request. See the [Git workflow](docs/git-workflow.md).
 
